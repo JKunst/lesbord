@@ -13,6 +13,10 @@ opgeslagen.
   startopdracht (per les). "Start de les" sluit het scherm en start meteen
   de timer op de ingestelde lesduur. Later opnieuw oproepen via de
   **Start**-knop links bovenin.
+- **Tekenen over blokken**: theorie, afspraken, startopdracht en de
+  opgave-snippet hebben elk rechtsboven een ✏️-knopje. Aanzetten = tekenen
+  in rood/blauw/zwart, met gum, ongedaan maken en wissen. De tekening wordt
+  per les opgeslagen (bij de snippet per opgave) en scrollt mee met de inhoud.
 - **Leerdoelen**: typ direct in de balk bovenaan.
 - **Theorie**: typ of plak screenshots (Ctrl+V). Inklapbaar via het kopje.
 - **Opgaven**: tabs boven het linkerpaneel. `+` voor een nieuwe opgave,

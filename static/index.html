@@ -94,14 +94,16 @@
   #theorie.ruitjes{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:local}   /* local: de ruitjes scrollen mee met de tekst */
   #theorie img{max-width:min(680px,100%);display:block;margin:8px 0;border:1px solid var(--line);border-radius:6px}
   #theorie:empty::before{content:"Typ hier theorie, of plak een afbeelding (Ctrl+V)…";color:var(--muted)}
-  #theorie-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
-  #theorie-canvas-wrap.tekenen #theorie-canvas{pointer-events:auto;cursor:crosshair}
-  #theorie-canvas-wrap.tekenen #theorie{pointer-events:none}
-  #theorie-toolbar{position:absolute;top:8px;right:12px;z-index:3;display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 2px 8px rgba(20,30,50,.1)}
-  #theorie-toolbar button{padding:5px 8px;font-size:13px;border-radius:6px;line-height:1}
-  #theorie-toolbar button.on{background:var(--accent-soft);border-color:var(--accent)}
-  #theorie-toolbar-extra{display:none;gap:4px;align-items:center}
-  #theorie-canvas-wrap.tekenen #theorie-toolbar-extra{display:flex}
+  /* Tekenlaag: canvas + werkbalkje over een scrollend blok (theorie, startscherm, snippet) */
+  .teken-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+  .tekenen > .teken-canvas{pointer-events:auto;cursor:crosshair}
+  .teken-toolbar{position:absolute;top:8px;right:12px;z-index:3;display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 2px 8px rgba(20,30,50,.1)}
+  .teken-toolbar button{padding:5px 8px;font-size:13px;border-radius:6px;line-height:1}
+  .teken-toolbar button.on{background:var(--accent-soft);border-color:var(--accent)}
+  .teken-toolbar.subtiel{opacity:.55;transition:opacity .15s}
+  .teken-toolbar.subtiel:hover,.tekenen > .teken-toolbar.subtiel{opacity:1}
+  .tl-extra{display:none;gap:4px;align-items:center}
+  .tekenen > .teken-toolbar .tl-extra{display:flex}
   .tkleur{width:20px;height:20px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
   .tkleur.on{box-shadow:0 0 0 2px var(--accent)}
   #theorie-resizer{height:9px;cursor:row-resize;background:transparent;flex:none;position:relative;z-index:2;touch-action:none;user-select:none}
@@ -124,7 +126,8 @@
   #opgave-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
   .otab{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}
   .otab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  #snippet{flex:1;overflow:auto;padding:12px;outline:none}
+  #snippet-wrap{flex:1;position:relative;min-height:0}
+  #snippet{position:absolute;inset:0;overflow:auto;padding:12px;outline:none}
   #snippet img{width:100%;border:1px solid var(--line);border-radius:6px}
   #snippet .hint{border:2px dashed var(--line);border-radius:var(--r);padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
   #snippet:focus .hint{border-color:var(--accent)}
@@ -156,11 +159,12 @@
   .start-paneel{background:var(--panel);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;min-height:0;box-shadow:0 6px 24px rgba(20,30,50,.2)}
   .start-paneel h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);flex:none}
   .start-body{flex:1;overflow:auto;min-height:0}
-  #afspraken-zone{height:100%;display:flex;align-items:center;justify-content:center;border-radius:10px;outline:none}
+  .start-body.tekenvlak{position:relative;overflow:hidden}
+  #afspraken-zone{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;border-radius:10px;outline:none}
   #afspraken-zone img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
   #afspraken-zone .leeg{border:2px dashed var(--line);border-radius:10px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;width:100%}
   #afspraken-zone:focus .leeg{border-color:var(--accent)}
-  #startopdracht{height:100%;font-size:19px;line-height:1.5;outline:none}
+  #startopdracht{position:absolute;inset:0;overflow:auto;font-size:19px;line-height:1.5;outline:none}
   #startopdracht:empty::before{content:"Typ hier de startopdracht, of plak een afbeelding (Ctrl+V)…";color:var(--muted);font-size:16px}
   #startopdracht img{max-width:100%;display:block;margin:10px 0;border:1px solid var(--line);border-radius:8px}
   .start-paneel .voet{flex:none;padding-top:10px;font-size:13px;color:var(--muted)}
@@ -388,18 +392,8 @@
     <div id="theorie-head" onclick="toggleTheorie()"><span id="theorie-pijl">▾</span> Theorie</div>
     <div id="theorie-canvas-wrap">
       <div id="theorie" contenteditable="true" spellcheck="false"></div>
-      <canvas id="theorie-canvas"></canvas>
-      <div id="theorie-toolbar">
+      <div class="teken-toolbar" id="theorie-toolbar">
         <button id="theorie-ruit-toggle" onclick="toggleTheorieRuit()" title="Ruitjesachtergrond aan/uit">▦</button>
-        <button id="theorie-teken-toggle" onclick="toggleTheorieTeken()" title="Tekenen aan/uit">✏️</button>
-        <span id="theorie-toolbar-extra">
-          <button class="tkleur on" data-c="#c62828" style="background:#c62828" title="Rood"></button>
-          <button class="tkleur" data-c="#1d4ed8" style="background:#1d4ed8" title="Blauw"></button>
-          <button class="tkleur" data-c="#1c2733" style="background:#1c2733" title="Zwart"></button>
-          <button id="theorie-gum-toggle" onclick="theorieGumToggle()" title="Gum">🧽</button>
-          <button onclick="theorieUndo()" title="Ongedaan maken">↩</button>
-          <button onclick="theorieWis()" title="Tekening wissen">🗑</button>
-        </span>
       </div>
     </div>
     <div id="theorie-resizer" title="Sleep om het theorieblok groter of kleiner te maken"></div>
@@ -408,7 +402,10 @@
   <div id="werk">
     <div id="opgave-kolom">
       <div id="opgave-tabs"></div>
-      <div id="snippet" tabindex="0"></div>
+      <div id="snippet-wrap">
+        <div id="snippet" tabindex="0"></div>
+        <div class="teken-toolbar subtiel" id="snippet-toolbar"></div>
+      </div>
     </div>
     <div id="splitter"></div>
     <div id="board-wrap">
@@ -487,8 +484,9 @@
   <div id="start-panelen">
     <div class="start-paneel">
       <h3>Afspraken</h3>
-      <div class="start-body">
+      <div class="start-body tekenvlak" id="afspraken-body">
         <div id="afspraken-zone" tabindex="0"></div>
+        <div class="teken-toolbar subtiel" id="afspraken-toolbar"></div>
       </div>
       <div class="voet">
         <input type="file" id="afspraken-file" accept="image/*" style="display:none">
@@ -498,8 +496,9 @@
     </div>
     <div class="start-paneel">
       <h3>Startopdracht</h3>
-      <div class="start-body">
+      <div class="start-body tekenvlak" id="startopdracht-body">
         <div id="startopdracht" contenteditable="true" spellcheck="false"></div>
+        <div class="teken-toolbar subtiel" id="startopdracht-toolbar"></div>
       </div>
       <div class="voet">Wordt bij deze les opgeslagen.</div>
     </div>
@@ -866,13 +865,10 @@ async function openLes(id){
   laadHuiswerk();
   document.getElementById("groepen-paneel").classList.remove("open");
   undoStack = [];
-  theorieUndoStack = [];
-  theorieTekenen = false;
-  document.getElementById("theorie-canvas-wrap").classList.remove("tekenen");
-  document.getElementById("theorie-teken-toggle").classList.remove("on");
+  tekenlagen.forEach(l => l.reset());
   zetTheorieRuit();
   requestAnimationFrame(resizeBoard);
-  requestAnimationFrame(resizeTheorieCanvas);
+  requestAnimationFrame(theorieLaag.resize);
   zetSaveState("");
   toonStart();
 }
@@ -915,7 +911,7 @@ function toggleTheorie(){
   w.classList.toggle("dicht");
   document.getElementById("theorie-pijl").textContent = w.classList.contains("dicht") ? "▸" : "▾";
   requestAnimationFrame(resizeBoard);
-  requestAnimationFrame(resizeTheorieCanvas);
+  requestAnimationFrame(theorieLaag.resize);
 }
 
 /* ============ HW-BLOKJE (huiswerk deze week, per klas) ============ */
@@ -944,167 +940,231 @@ function toggleTheorieRuit(){
   markDirty();
 }
 
-/* ============ THEORIE-TEKENING (canvas over het theorieblok) ============ */
-// Het canvas ligt vast over het zichtbare deel van het blok; de streken zijn
-// opgeslagen in "inhoudscoördinaten" (x als fractie van de breedte, y in px
-// vanaf de bovenkant van de inhoud) en worden bij het tekenen verschoven met
-// de scrollpositie van #theorie, zodat ze met de tekst meescrollen.
-// Oude streken (zonder v:2) hadden y als fractie van de hoogte; die worden
-// bij de eerste keer tekenen omgerekend.
-const tCanvas = document.getElementById("theorie-canvas");
-const tScroller = document.getElementById("theorie");
-const tCtx = tCanvas.getContext("2d");
-let theorieTekenen = false, theorieKleur = "#c62828", theorieTool = "pen";
-let theorieUndoStack = [];
-let tBezig = null;
+/* ============ TEKENLAGEN (canvas over een scrollend blok) ============ */
+// Eén herbruikbare tekenlaag voor het theorieblok, het startscherm en de
+// opgave-snippet. Het canvas ligt vast over het zichtbare deel van het blok;
+// de streken staan in "inhoudscoördinaten" (x als fractie van de breedte,
+// y in px vanaf de bovenkant van de inhoud, of — met yRel — als fractie van
+// de breedte, zodat de tekening meeschaalt met een afbeelding op volle breedte)
+// en schuiven mee met de scrollpositie van het blok.
+// Oude theoriestreken (zonder v:2) hadden y als fractie van de hoogte; die
+// worden bij de eerste keer tekenen omgerekend.
+const tekenlagen = [];
+function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = false, wisVraag = "Tekening wissen?"}){
+  const canvas = document.createElement("canvas");
+  canvas.className = "teken-canvas";
+  wrap.insertBefore(canvas, toolbar);
+  const ctx = canvas.getContext("2d");
+  let aan = false, tool = "pen", kleur = "#c62828", undoStack = [], bezig = null;
 
-function theorieStrokes(){ return les.content.theorie_tekening || (les.content.theorie_tekening = []); }
+  toolbar.insertAdjacentHTML("beforeend", `
+    <button class="tl-toggle" title="Tekenen aan/uit">✏️</button>
+    <span class="tl-extra">
+      <button class="tkleur on" data-c="#c62828" style="background:#c62828" title="Rood"></button>
+      <button class="tkleur" data-c="#1d4ed8" style="background:#1d4ed8" title="Blauw"></button>
+      <button class="tkleur" data-c="#1c2733" style="background:#1c2733" title="Zwart"></button>
+      <button class="tl-gum" title="Gum">🧽</button>
+      <button class="tl-undo" title="Ongedaan maken">↩</button>
+      <button class="tl-wis" title="Tekening wissen">🗑</button>
+    </span>`);
+  const q = s => toolbar.querySelector(s);
+  const ys = () => yRel ? canvas.clientWidth : 1;
 
-function resizeTheorieCanvas(){
-  if(!les) return;
-  const wrap = document.getElementById("theorie-canvas-wrap");
-  const r = wrap.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  tCanvas.width = Math.max(1, Math.round(r.width * dpr));
-  tCanvas.height = Math.max(1, Math.round(r.height * dpr));
-  tCtx.setTransform(dpr,0,0,dpr,0,0);
-  tekenTheorie();
-}
-new ResizeObserver(() => resizeTheorieCanvas()).observe(document.getElementById("theorie-canvas-wrap"));
+  function resize(){
+    if(!les) return;
+    const r = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    teken();
+  }
+  new ResizeObserver(() => resize()).observe(wrap);
 
-function tekenTheorie(){
-  if(!les) return;
-  const W = tCanvas.clientWidth, H = tCanvas.clientHeight;
-  tCtx.clearRect(0,0,W,H);
-  tCtx.lineCap = "round"; tCtx.lineJoin = "round";
-  tCtx.save();
-  tCtx.translate(0, -tScroller.scrollTop);
-  for(const s of theorieStrokes()){
-    if(s.v !== 2){ s.pts = s.pts.map(([x,y]) => [x, y*H]); s.v = 2; }
-    tekenTheorieStroke(s, W);
+  function teken(){
+    if(!les) return;
+    const W = canvas.clientWidth, H = canvas.clientHeight, Y = ys();
+    ctx.clearRect(0,0,W,H);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.save();
+    ctx.translate(0, -scroller.scrollTop);
+    for(const s of strokes()){
+      if(s.v !== 2){ s.pts = s.pts.map(([x,y]) => [x, y*H]); s.v = 2; }
+      tekenStroke(s, W, Y);
+    }
+    ctx.restore();
   }
-  tCtx.restore();
-}
-function tekenTheorieStroke(s, W){
-  const p = s.pts;
-  if(p.length < 2){
-    tCtx.fillStyle = s.c;
-    tCtx.beginPath();
-    tCtx.arc(p[0][0]*W, p[0][1], s.w/2, 0, 7);
-    tCtx.fill();
-    return;
-  }
-  tCtx.strokeStyle = s.c; tCtx.lineWidth = s.w;
-  tCtx.beginPath();
-  tCtx.moveTo(p[0][0]*W, p[0][1]);
-  for(let i=1; i<p.length-1; i++){
-    const mx = (p[i][0]+p[i+1][0])/2, my = (p[i][1]+p[i+1][1])/2;
-    tCtx.quadraticCurveTo(p[i][0]*W, p[i][1], mx*W, my);
-  }
-  const l = p[p.length-1];
-  tCtx.lineTo(l[0]*W, l[1]);
-  tCtx.stroke();
-}
-// Pointerpositie -> inhoudscoördinaten [x-fractie, y-px incl. scroll]
-function theoriePunt(e){
-  const r = tCanvas.getBoundingClientRect();
-  return [(e.clientX-r.left)/r.width, e.clientY-r.top + tScroller.scrollTop];
-}
-tScroller.addEventListener("scroll", tekenTheorie);
-// In tekenmodus vangt het canvas het muiswiel; geef het door aan het tekstblok.
-tCanvas.addEventListener("wheel", e => { tScroller.scrollTop += e.deltaY; e.preventDefault(); }, {passive:false});
-
-tCanvas.addEventListener("pointerdown", e => {
-  if(!theorieTekenen) return;
-  resizeTheorieCanvas();  // zekerheidsmarge: canvas altijd actueel vóór een nieuwe streek
-  tCanvas.setPointerCapture(e.pointerId);
-  const [fx, fy] = theoriePunt(e);
-  if(theorieTool === "pen"){
-    theorieSnapshot();
-    tBezig = {soort:"teken", stroke:{v:2, c:theorieKleur, w:3, pts:[[fx,fy]]}};
-    theorieStrokes().push(tBezig.stroke);
-    tekenTheorie();
-  }else{
-    tBezig = {soort:"gum", gewist:false};
-    theorieGum(fx, fy);
-  }
-});
-tCanvas.addEventListener("pointermove", e => {
-  if(!tBezig) return;
-  const [fx, fy] = theoriePunt(e);
-  if(tBezig.soort === "teken"){
-    const p = tBezig.stroke.pts, last = p[p.length-1];
-    const afstandPix = Math.hypot((fx-last[0])*tCanvas.clientWidth, fy-last[1]);
-    if(afstandPix > 1.5){ p.push([fx,fy]); tekenTheorie(); }
-  }else{
-    theorieGum(fx, fy);
-  }
-});
-tCanvas.addEventListener("pointerup", () => {
-  if(tBezig && (tBezig.soort === "teken" || (tBezig.soort === "gum" && tBezig.gewist))) markDirty();
-  tBezig = null;
-});
-
-function theorieGum(fx, fy){
-  const W = tCanvas.clientWidth;
-  const arr = theorieStrokes();
-  for(let i = arr.length-1; i >= 0; i--){
-    if(theorieRaakt(arr[i], fx*W, fy, 14, W)){
-      if(!tBezig.gewist){ theorieSnapshot(); tBezig.gewist = true; }
-      arr.splice(i,1);
-      tekenTheorie();
+  function tekenStroke(s, W, Y){
+    const p = s.pts;
+    if(p.length < 2){
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.arc(p[0][0]*W, p[0][1]*Y, s.w/2, 0, 7);
+      ctx.fill();
       return;
     }
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.w;
+    ctx.beginPath();
+    ctx.moveTo(p[0][0]*W, p[0][1]*Y);
+    for(let i=1; i<p.length-1; i++){
+      const mx = (p[i][0]+p[i+1][0])/2, my = (p[i][1]+p[i+1][1])/2;
+      ctx.quadraticCurveTo(p[i][0]*W, p[i][1]*Y, mx*W, my*Y);
+    }
+    const l = p[p.length-1];
+    ctx.lineTo(l[0]*W, l[1]*Y);
+    ctx.stroke();
   }
+  // Pointerpositie -> inhoudscoördinaten
+  function punt(e){
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width, (e.clientY-r.top + scroller.scrollTop)/ys()];
+  }
+  scroller.addEventListener("scroll", teken);
+  // In tekenmodus vangt het canvas het muiswiel; geef het door aan het blok.
+  canvas.addEventListener("wheel", e => { scroller.scrollTop += e.deltaY; e.preventDefault(); }, {passive:false});
+
+  canvas.addEventListener("pointerdown", e => {
+    if(!aan) return;
+    resize();  // zekerheidsmarge: canvas altijd actueel vóór een nieuwe streek
+    canvas.setPointerCapture(e.pointerId);
+    const [fx, fy] = punt(e);
+    if(tool === "pen"){
+      snapshot();
+      bezig = {soort:"teken", stroke:{v:2, c:kleur, w:3, pts:[[fx,fy]]}};
+      strokes().push(bezig.stroke);
+      teken();
+    }else{
+      bezig = {soort:"gum", gewist:false};
+      gum(fx, fy);
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    if(!bezig) return;
+    const [fx, fy] = punt(e);
+    if(bezig.soort === "teken"){
+      const p = bezig.stroke.pts, last = p[p.length-1], Y = ys();
+      if(Math.hypot((fx-last[0])*canvas.clientWidth, (fy-last[1])*Y) > 1.5){ p.push([fx,fy]); teken(); }
+    }else{
+      gum(fx, fy);
+    }
+  });
+  const klaar = () => {
+    if(bezig && (bezig.soort === "teken" || (bezig.soort === "gum" && bezig.gewist))) markDirty();
+    bezig = null;
+  };
+  canvas.addEventListener("pointerup", klaar);
+  canvas.addEventListener("pointercancel", klaar);
+
+  function gum(fx, fy){
+    const W = canvas.clientWidth, Y = ys();
+    const arr = strokes();
+    for(let i = arr.length-1; i >= 0; i--){
+      if(raakt(arr[i], fx*W, fy*Y, 14, W, Y)){
+        if(!bezig.gewist){ snapshot(); bezig.gewist = true; }
+        arr.splice(i,1);
+        teken();
+        return;
+      }
+    }
+  }
+  // Afstanden in px.
+  function raakt(s, x, y, d, W, Y){
+    const p = s.pts.map(([px,py]) => [px*W, py*Y]);
+    if(p.length === 1) return Math.hypot(x-p[0][0], y-p[0][1]) < d;
+    for(let i=0; i<p.length-1; i++)
+      if(afstandSeg(x, y, p[i], p[i+1]) < d) return true;
+    return false;
+  }
+  function afstandSeg(x, y, a, b){
+    const dx = b[0]-a[0], dy = b[1]-a[1];
+    const l2 = dx*dx + dy*dy;
+    let t = l2 ? ((x-a[0])*dx + (y-a[1])*dy)/l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(x - (a[0]+t*dx), y - (a[1]+t*dy));
+  }
+  function snapshot(){
+    undoStack.push(JSON.stringify(strokes()));
+    if(undoStack.length > 40) undoStack.shift();
+  }
+  function undo(){
+    const s = undoStack.pop();
+    if(!s) return;
+    zetStrokes(JSON.parse(s));
+    teken(); markDirty();
+  }
+  function wis(){
+    if(!strokes().length) return;
+    if(!confirm(wisVraag)) return;
+    snapshot();
+    zetStrokes([]);
+    teken(); markDirty();
+  }
+  function zetAan(v){
+    aan = v;
+    wrap.classList.toggle("tekenen", aan);
+    q(".tl-toggle").classList.toggle("on", aan);
+    scroller.style.pointerEvents = aan ? "none" : "";
+    if(aan) resize();  // harde herkalibratie, niet wachten op de ResizeObserver
+  }
+  function zetTool(t){
+    tool = t;
+    q(".tl-gum").classList.toggle("on", tool === "gum");
+  }
+  q(".tl-toggle").onclick = () => zetAan(!aan);
+  q(".tl-gum").onclick = () => zetTool(tool === "gum" ? "pen" : "gum");
+  q(".tl-undo").onclick = undo;
+  q(".tl-wis").onclick = wis;
+  toolbar.querySelectorAll(".tkleur").forEach(b => b.onclick = () => {
+    kleur = b.dataset.c;
+    toolbar.querySelectorAll(".tkleur").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    zetTool("pen");
+  });
+
+  const laag = {
+    resize, teken,
+    // andere inhoud onder de laag (andere les/opgave): undo vergeten, opnieuw tekenen
+    nieuweInhoud(){ undoStack = []; bezig = null; teken(); },
+    // nieuwe les: ook tekenmodus uit
+    reset(){ zetAan(false); zetTool("pen"); this.nieuweInhoud(); }
+  };
+  tekenlagen.push(laag);
+  return laag;
 }
-// Afstanden in px: x en y zijn al px, de streekpunten hebben x als fractie van W.
-function theorieRaakt(s, x, y, d, W){
-  const p = s.pts.map(([px,py]) => [px*W, py]);
-  if(p.length === 1) return Math.hypot(x-p[0][0], y-p[0][1]) < d;
-  for(let i=0; i<p.length-1; i++)
-    if(theorieAfstandSeg(x, y, p[i], p[i+1]) < d) return true;
-  return false;
-}
-function theorieAfstandSeg(x, y, a, b){
-  const dx = b[0]-a[0], dy = b[1]-a[1];
-  const l2 = dx*dx + dy*dy;
-  let t = l2 ? ((x-a[0])*dx + (y-a[1])*dy)/l2 : 0;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(x - (a[0]+t*dx), y - (a[1]+t*dy));
-}
-function theorieSnapshot(){
-  theorieUndoStack.push(JSON.stringify(theorieStrokes()));
-  if(theorieUndoStack.length > 40) theorieUndoStack.shift();
-}
-function theorieUndo(){
-  const s = theorieUndoStack.pop();
-  if(!s) return;
-  les.content.theorie_tekening = JSON.parse(s);
-  tekenTheorie(); markDirty();
-}
-function theorieWis(){
-  if(!theorieStrokes().length) return;
-  if(!confirm("Tekening in het theorieblok wissen?")) return;
-  theorieSnapshot();
-  les.content.theorie_tekening = [];
-  tekenTheorie(); markDirty();
-}
-function toggleTheorieTeken(){
-  theorieTekenen = !theorieTekenen;
-  document.getElementById("theorie-canvas-wrap").classList.toggle("tekenen", theorieTekenen);
-  document.getElementById("theorie-teken-toggle").classList.toggle("on", theorieTekenen);
-  if(theorieTekenen) resizeTheorieCanvas();  // harde herkalibratie, niet wachten op de ResizeObserver
-}
-function theorieGumToggle(){
-  theorieTool = theorieTool === "gum" ? "pen" : "gum";
-  document.getElementById("theorie-gum-toggle").classList.toggle("on", theorieTool === "gum");
-}
-document.querySelectorAll(".tkleur").forEach(b => b.onclick = () => {
-  theorieKleur = b.dataset.c;
-  document.querySelectorAll(".tkleur").forEach(x => x.classList.remove("on"));
-  b.classList.add("on");
-  theorieTool = "pen";
-  document.getElementById("theorie-gum-toggle").classList.remove("on");
+
+const theorieLaag = maakTekenlaag({
+  wrap: document.getElementById("theorie-canvas-wrap"),
+  scroller: document.getElementById("theorie"),
+  toolbar: document.getElementById("theorie-toolbar"),
+  strokes: () => les.content.theorie_tekening || (les.content.theorie_tekening = []),
+  zetStrokes: a => { les.content.theorie_tekening = a; },
+  wisVraag: "Tekening in het theorieblok wissen?"
+});
+const afsprakenLaag = maakTekenlaag({
+  wrap: document.getElementById("afspraken-body"),
+  scroller: document.getElementById("afspraken-zone"),
+  toolbar: document.getElementById("afspraken-toolbar"),
+  strokes: () => les.content.afspraken_tekening || (les.content.afspraken_tekening = []),
+  zetStrokes: a => { les.content.afspraken_tekening = a; },
+  wisVraag: "Tekening over de afspraken wissen?"
+});
+const startopdrachtLaag = maakTekenlaag({
+  wrap: document.getElementById("startopdracht-body"),
+  scroller: document.getElementById("startopdracht"),
+  toolbar: document.getElementById("startopdracht-toolbar"),
+  strokes: () => les.content.startopdracht_tekening || (les.content.startopdracht_tekening = []),
+  zetStrokes: a => { les.content.startopdracht_tekening = a; },
+  wisVraag: "Tekening over de startopdracht wissen?"
+});
+// Snippet: y relatief aan de breedte, want de afbeelding schaalt mee met de kolom.
+const snippetLaag = maakTekenlaag({
+  wrap: document.getElementById("snippet-wrap"),
+  scroller: document.getElementById("snippet"),
+  toolbar: document.getElementById("snippet-toolbar"),
+  yRel: true,
+  strokes: () => { const o = les.content.opgaven[actieveOpgave]; return o.snippet_tekening || (o.snippet_tekening = []); },
+  zetStrokes: a => { les.content.opgaven[actieveOpgave].snippet_tekening = a; },
+  wisVraag: "Tekening over deze opgave wissen?"
 });
 
 /* ============ SLEEPBARE SCHEIDINGEN ============ */
@@ -1160,7 +1220,7 @@ function maakSleepbaar(greep, richting, h){
       const min = 80, max = Math.round(window.innerHeight * 0.7);
       wrap.style.height = Math.min(Math.max(startH + dy, min), max) + "px";
     },
-    klaar(){ resizeTheorieCanvas(); }
+    klaar(){ theorieLaag.resize(); }
   });
 })();
 
@@ -1216,11 +1276,12 @@ function renderSnippet(){
     const b = document.createElement("button");
     b.textContent = "Snippet vervangen";
     b.style.marginTop = "10px";
-    b.onclick = () => { o.snippet = null; markDirty(); renderSnippet(); el.focus(); };
+    b.onclick = () => { o.snippet = null; o.snippet_tekening = []; markDirty(); renderSnippet(); el.focus(); };
     el.appendChild(b);
   }else{
     el.innerHTML = `<div class="hint">Klik hier en plak een<br>screenshot van de opgave<br>(Ctrl+V)</div>`;
   }
+  snippetLaag.nieuweInhoud();
 }
 
 /* ============ PLAKKEN ============ */
@@ -1283,6 +1344,7 @@ document.addEventListener("paste", async e => {
     document.execCommand("insertHTML", false, `<img src="${url}">`);
   }else{
     les.content.opgaven[actieveOpgave].snippet = url;
+    les.content.opgaven[actieveOpgave].snippet_tekening = [];
     renderSnippet();
   }
   markDirty();
@@ -1566,6 +1628,7 @@ function toonStart(){
   document.getElementById("startopdracht").innerHTML = les.content.startopdracht || "";
   renderAfspraken();
   document.getElementById("start-scherm").classList.add("open");
+  afsprakenLaag.nieuweInhoud(); startopdrachtLaag.nieuweInhoud();
 }
 
 function sluitStart(){
