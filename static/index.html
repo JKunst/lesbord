@@ -250,6 +250,36 @@
   #quiz-body > .start-paneel{flex:1}
   #quiz-scherm.bewerk #quiz-present,#quiz-scherm.bewerk .alleen-present{display:none}
   #quiz-scherm:not(.bewerk) #quiz-edit{display:none}
+  /* ---------- OPGAVEN ROTEREN (vorige / nu / hierna) ---------- */
+  #rot-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);background:color-mix(in srgb, var(--klas-rand,#142032) 55%, rgba(20,30,50,.35));z-index:40;display:none;padding:22px;flex-direction:column}
+  #rot-scherm.open{display:flex}
+  #rot-panelen{flex:1;min-height:0;display:grid;grid-template-columns:1fr 2.3fr 1fr;gap:18px}
+  .rot-paneel{background:var(--panel);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:0 6px 24px rgba(20,30,50,.2)}
+  .rot-label{flex:none;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+  .rot-naam{flex:none;font-size:17px;font-weight:700;margin:4px 0 10px}
+  #rot-nu{border:3px solid #b3261e}
+  #rot-nu .rot-label{color:#b3261e}
+  #rot-nu .rot-naam{font-size:20px}
+  .rot-zij{cursor:pointer}
+  .rot-zij > *{opacity:.7;transition:opacity .15s}
+  .rot-zij:hover > *{opacity:1}
+  .rot-zij.leeg{visibility:hidden}
+  .rot-zij-vak{flex:1;min-height:0;overflow:hidden;position:relative}
+  .rot-zij-vak .inhoud{position:relative}
+  .rot-zij-vak img,#rot-nu-scroll img{width:100%;display:block}
+  .rot-zij-vak canvas{position:absolute;left:0;top:0;pointer-events:none}
+  .rot-vak{flex:1;min-height:0;position:relative}
+  /* geen scrollbalk: dan is de afbeelding even breed als het tekencanvas, net als in de zijkolommen */
+  #rot-nu-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
+  #rot-nu-scroll::-webkit-scrollbar{display:none}
+  /* lege ruimte onder de opgave voor de uitwerking */
+  #rot-nu-scroll .ruimte{height:100%;border-top:1px dashed var(--line);margin-top:6px}
+  #rot-nu-scroll.ruitjes .ruimte{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+  .rot-geen{border:2px dashed var(--line);border-radius:10px;padding:24px 14px;text-align:center;color:var(--muted);font-size:14px}
+  #rot-voet{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px}
+  #rot-voet button{padding:12px 22px;font-size:16px}
+  #rot-voet button:disabled{opacity:.45;cursor:default}
+  #rot-teller{color:#fff;font-size:14px}
   #quiz-voet{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px}
   #quiz-voet button{padding:12px 22px;font-size:16px}
   #quiz-voet .alleen-present{margin-left:auto;display:flex;align-items:center;gap:12px}
@@ -358,6 +388,7 @@
     <button onclick="toonStart()" title="Startscherm tonen">Start</button>
     <button onclick="toonSlot()" title="Vragen en antwoorden voor het einde van de les">Slot</button>
     <button onclick="toonQuiz()" title="Quizvragen (meerkeuze of open) tonen of maken">Quiz</button>
+    <button onclick="toonRotatie()" title="Door de opgaven bladeren, met ruimte voor de uitwerking">Opgaven</button>
     <div id="hw-knoppen">
       <button onclick="window.open('huiswerk/','_blank','noopener')" title="Huiswerkcontrole openen">📋 Huiswerk</button>
       <button onclick="toonStudiewijzer()" title="Studiewijzer van deze klas tonen">📅 Studiewijzer</button>
@@ -631,6 +662,38 @@
   </div>
 </div>
 
+<!-- ================= OPGAVEN ROTEREN ================= -->
+<div id="rot-scherm">
+  <div id="rot-panelen">
+    <div class="rot-paneel rot-zij" id="rot-vorige" onclick="rotGa(-1)" title="Naar de vorige opgave">
+      <div class="rot-label">Vorige</div>
+      <div class="rot-naam"></div>
+      <div class="rot-zij-vak"></div>
+    </div>
+    <div class="rot-paneel" id="rot-nu">
+      <div class="rot-label">Nu</div>
+      <div class="rot-naam"></div>
+      <div class="rot-vak" id="rot-nu-vak">
+        <div id="rot-nu-scroll"></div>
+        <div class="teken-toolbar" id="rot-nu-toolbar">
+          <button id="rot-ruit-toggle" onclick="toggleRotRuit()" title="Ruitjes onder de opgave aan/uit">▦</button>
+        </div>
+      </div>
+    </div>
+    <div class="rot-paneel rot-zij" id="rot-hierna" onclick="rotGa(1)" title="Naar de volgende opgave">
+      <div class="rot-label">Hierna</div>
+      <div class="rot-naam"></div>
+      <div class="rot-zij-vak"></div>
+    </div>
+  </div>
+  <div id="rot-voet">
+    <button onclick="sluitRotatie()">Sluiten</button>
+    <button id="rot-knop-vorige" onclick="rotGa(-1)">‹ Vorige</button>
+    <button id="rot-knop-volgende" class="primary" onclick="rotGa(1)">Volgende ›</button>
+    <span id="rot-teller"></span>
+  </div>
+</div>
+
 <!-- dialoog: nieuwe les -->
 <dialog id="dlg-les">
   <h3>Nieuwe les</h3>
@@ -878,6 +941,7 @@ function sluitLes(){
   document.getElementById("slot-scherm").classList.remove("open");
   document.getElementById("sw-scherm").classList.remove("open");
   quizScherm.classList.remove("open");
+  rotScherm.classList.remove("open");
   flushSave();
   stopTimer();
   document.getElementById("les").classList.remove("open");
@@ -950,17 +1014,39 @@ function toggleTheorieRuit(){
 // Oude theoriestreken (zonder v:2) hadden y als fractie van de hoogte; die
 // worden bij de eerste keer tekenen omgerekend.
 const tekenlagen = [];
-function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = false, wisVraag = "Tekening wissen?"}){
+// Eén streek tekenen; x is een fractie van W, y wordt met Y vermenigvuldigd
+// (Y = 1 voor px, Y = W voor coördinaten relatief aan de breedte).
+function tekenStreek(ctx, s, W, Y, schaal = 1){
+  const p = s.pts;
+  if(p.length < 2){
+    ctx.fillStyle = s.c;
+    ctx.beginPath();
+    ctx.arc(p[0][0]*W, p[0][1]*Y, s.w*schaal/2, 0, 7);
+    ctx.fill();
+    return;
+  }
+  ctx.strokeStyle = s.c; ctx.lineWidth = s.w*schaal;
+  ctx.beginPath();
+  ctx.moveTo(p[0][0]*W, p[0][1]*Y);
+  for(let i=1; i<p.length-1; i++){
+    const mx = (p[i][0]+p[i+1][0])/2, my = (p[i][1]+p[i+1][1])/2;
+    ctx.quadraticCurveTo(p[i][0]*W, p[i][1]*Y, mx*W, my*Y);
+  }
+  const l = p[p.length-1];
+  ctx.lineTo(l[0]*W, l[1]*Y);
+  ctx.stroke();
+}
+function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = false, kleur = "#c62828", wisVraag = "Tekening wissen?"}){
   const canvas = document.createElement("canvas");
   canvas.className = "teken-canvas";
   wrap.insertBefore(canvas, toolbar);
   const ctx = canvas.getContext("2d");
-  let aan = false, tool = "pen", kleur = "#c62828", undoStack = [], bezig = null;
+  let aan = false, tool = "pen", undoStack = [], bezig = null;
 
   toolbar.insertAdjacentHTML("beforeend", `
     <button class="tl-toggle" title="Tekenen aan/uit">✏️</button>
     <span class="tl-extra">
-      <button class="tkleur on" data-c="#c62828" style="background:#c62828" title="Rood"></button>
+      <button class="tkleur" data-c="#c62828" style="background:#c62828" title="Rood"></button>
       <button class="tkleur" data-c="#1d4ed8" style="background:#1d4ed8" title="Blauw"></button>
       <button class="tkleur" data-c="#1c2733" style="background:#1c2733" title="Zwart"></button>
       <button class="tl-gum" title="Gum">🧽</button>
@@ -968,6 +1054,7 @@ function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = fal
       <button class="tl-wis" title="Tekening wissen">🗑</button>
     </span>`);
   const q = s => toolbar.querySelector(s);
+  toolbar.querySelector(`.tkleur[data-c="${kleur}"]`).classList.add("on");
   const ys = () => yRel ? canvas.clientWidth : 1;
 
   function resize(){
@@ -990,29 +1077,9 @@ function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = fal
     ctx.translate(0, -scroller.scrollTop);
     for(const s of strokes()){
       if(s.v !== 2){ s.pts = s.pts.map(([x,y]) => [x, y*H]); s.v = 2; }
-      tekenStroke(s, W, Y);
+      tekenStreek(ctx, s, W, Y);
     }
     ctx.restore();
-  }
-  function tekenStroke(s, W, Y){
-    const p = s.pts;
-    if(p.length < 2){
-      ctx.fillStyle = s.c;
-      ctx.beginPath();
-      ctx.arc(p[0][0]*W, p[0][1]*Y, s.w/2, 0, 7);
-      ctx.fill();
-      return;
-    }
-    ctx.strokeStyle = s.c; ctx.lineWidth = s.w;
-    ctx.beginPath();
-    ctx.moveTo(p[0][0]*W, p[0][1]*Y);
-    for(let i=1; i<p.length-1; i++){
-      const mx = (p[i][0]+p[i+1][0])/2, my = (p[i][1]+p[i+1][1])/2;
-      ctx.quadraticCurveTo(p[i][0]*W, p[i][1]*Y, mx*W, my*Y);
-    }
-    const l = p[p.length-1];
-    ctx.lineTo(l[0]*W, l[1]*Y);
-    ctx.stroke();
   }
   // Pointerpositie -> inhoudscoördinaten
   function punt(e){
@@ -1122,7 +1189,7 @@ function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = fal
   });
 
   const laag = {
-    resize, teken,
+    resize, teken, zetAan,
     // andere inhoud onder de laag (andere les/opgave): undo vergeten, opnieuw tekenen
     nieuweInhoud(){ undoStack = []; bezig = null; teken(); },
     // nieuwe les: ook tekenmodus uit
@@ -1166,6 +1233,130 @@ const snippetLaag = maakTekenlaag({
   zetStrokes: a => { les.content.opgaven[actieveOpgave].snippet_tekening = a; },
   wisVraag: "Tekening over deze opgave wissen?"
 });
+
+/* ============ OPGAVEN ROTEREN (vorige / nu / hierna) ============ */
+// Volledig scherm met drie kolommen. De huidige opgave staat groot in het
+// midden met eronder lege ruimte voor de uitwerking; daar ligt een tekenlaag
+// (per opgave opgeslagen in o.uitwerking). De zijkolommen tonen de vorige en
+// de volgende opgave verkleind, met hun uitwerking. Alle punten staan relatief
+// aan de breedte (yRel), dus verkleind tekenen is gewoon schalen.
+const rotScherm = document.getElementById("rot-scherm");
+const rotScroll = document.getElementById("rot-nu-scroll");
+const rotLaag = maakTekenlaag({
+  wrap: document.getElementById("rot-nu-vak"),
+  scroller: rotScroll,
+  toolbar: document.getElementById("rot-nu-toolbar"),
+  yRel: true, kleur: "#1c2733",
+  strokes: () => { const o = les.content.opgaven[actieveOpgave]; return o.uitwerking || (o.uitwerking = []); },
+  zetStrokes: a => { les.content.opgaven[actieveOpgave].uitwerking = a; },
+  wisVraag: "Uitwerking van deze opgave wissen?"
+});
+let rotZijTekenaars = [];
+// "5" -> "Opgave 5", maar "Opgave 5" of "Opgave V2" niet dubbel
+const rotNaam = o => /^opgave\b/i.test(o.naam) ? o.naam : "Opgave " + o.naam;
+
+function toonRotatie(){
+  rotScherm.classList.add("open");
+  renderRotatie();
+  rotLaag.zetAan(true);
+}
+function sluitRotatie(){
+  rotScherm.classList.remove("open");
+  rotLaag.zetAan(false);
+  // terug in het lesbord op de opgave waar je gebleven was
+  renderTabs(); renderSnippet(); teken();
+  requestAnimationFrame(resizeBoard);
+}
+// Ruitjes in de uitwerkruimte: per les, standaard aan.
+function zetRotRuit(){
+  const aan = les.content.uitwerking_ruitjes !== false;
+  rotScroll.classList.toggle("ruitjes", aan);
+  document.getElementById("rot-ruit-toggle").classList.toggle("on", aan);
+}
+function toggleRotRuit(){
+  les.content.uitwerking_ruitjes = les.content.uitwerking_ruitjes === false;
+  zetRotRuit();
+  markDirty();
+}
+function rotGa(d){
+  const n = actieveOpgave + d;
+  if(n < 0 || n >= les.content.opgaven.length) return;
+  actieveOpgave = n;
+  renderRotatie();
+}
+function renderRotatie(){
+  const op = les.content.opgaven, i = actieveOpgave, nu = op[i];
+  document.querySelector("#rot-nu .rot-naam").textContent = rotNaam(nu);
+  rotScroll.innerHTML = "";
+  if(nu.snippet){
+    const img = document.createElement("img");
+    img.src = nu.snippet;
+    rotScroll.appendChild(img);
+  }else{
+    rotScroll.insertAdjacentHTML("beforeend", `<div class="rot-geen">Nog geen snippet. Plak hier een screenshot van de opgave (Ctrl+V).</div>`);
+  }
+  rotScroll.insertAdjacentHTML("beforeend", `<div class="ruimte"></div>`);
+  rotScroll.scrollTop = 0;
+  zetRotRuit();
+  rotLaag.nieuweInhoud();
+  rotZijTekenaars = [rotZijPaneel("rot-vorige", op[i-1]), rotZijPaneel("rot-hierna", op[i+1])].filter(Boolean);
+  document.getElementById("rot-knop-vorige").disabled = i === 0;
+  document.getElementById("rot-knop-volgende").disabled = i === op.length-1;
+  document.getElementById("rot-teller").textContent = `${i+1} / ${op.length}`;
+}
+// Zijkolom vullen; geeft een functie terug die de uitwerking (opnieuw) tekent.
+function rotZijPaneel(id, o){
+  const p = document.getElementById(id);
+  p.classList.toggle("leeg", !o);
+  const vak = p.querySelector(".rot-zij-vak");
+  vak.innerHTML = "";
+  if(!o) return null;
+  p.querySelector(".rot-naam").textContent = rotNaam(o);
+  const inhoud = document.createElement("div");
+  inhoud.className = "inhoud";
+  const cv = document.createElement("canvas");
+  const tekenZij = () => {
+    const W = inhoud.clientWidth, streken = o.uitwerking || [];
+    if(!W) return;
+    // de uitwerking kan onder de afbeelding doorlopen: maak de inhoud hoog genoeg
+    let maxY = 0;
+    for(const s of streken) for(const pt of s.pts) maxY = Math.max(maxY, pt[1]);
+    inhoud.style.minHeight = Math.ceil(maxY*W + 8) + "px";
+    const H = inhoud.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr));
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for(const s of streken) tekenStreek(ctx, s, W, W, .7);
+  };
+  if(o.snippet){
+    const img = new Image();
+    img.src = o.snippet;
+    img.onload = tekenZij;
+    inhoud.appendChild(img);
+  }else{
+    inhoud.insertAdjacentHTML("beforeend", `<div class="rot-geen">Geen snippet</div>`);
+  }
+  inhoud.appendChild(cv);
+  vak.appendChild(inhoud);
+  requestAnimationFrame(tekenZij);
+  return tekenZij;
+}
+new ResizeObserver(() => {
+  if(rotScherm.classList.contains("open")) rotZijTekenaars.forEach(f => f());
+}).observe(document.getElementById("rot-panelen"));
+
+document.addEventListener("keydown", e => {
+  if(!rotScherm.classList.contains("open")) return;
+  const inTekst = e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if(inTekst || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === "Escape") sluitRotatie();
+  else if(e.key === "ArrowRight" || e.key === "PageDown") rotGa(1);
+  else if(e.key === "ArrowLeft" || e.key === "PageUp") rotGa(-1);
+  else return;
+  e.preventDefault(); e.stopPropagation();
+}, true);
 
 /* ============ SLEEPBARE SCHEIDINGEN ============ */
 // Eén helper voor beide handvatten (theorie-hoogte en kolom-breedte).
@@ -1300,6 +1491,16 @@ document.addEventListener("paste", async e => {
       catch{ alert("Afbeelding uploaden mislukt."); return; }
       quizInvoegen(act, `<img src="${url}">`);
     }
+    return;
+  }
+  // opgaven-rotatie open: afbeelding wordt de snippet van de huidige opgave
+  if(rotScherm.classList.contains("open")){
+    let url;
+    try{ url = await api.upload(blob); }
+    catch{ alert("Afbeelding uploaden mislukt."); return; }
+    const o = les.content.opgaven[actieveOpgave];
+    o.snippet = url; o.snippet_tekening = [];
+    renderSnippet(); renderRotatie(); markDirty();
     return;
   }
   // startscherm open: afspraken-vak of startopdracht

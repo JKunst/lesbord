@@ -22,6 +22,12 @@ opgeslagen.
 - **Opgaven**: tabs boven het linkerpaneel. `+` voor een nieuwe opgave,
   dubbelklik om te hernoemen. Klik in het linkerpaneel en plak (Ctrl+V) een
   screenshot van de opgave. Elke opgave heeft een eigen bord.
+- **Opgaven roteren**: de knop **Opgaven** bovenin opent een volledig scherm
+  met de vorige, huidige en volgende opgave naast elkaar. Onder de huidige
+  opgave is ruimte voor de uitwerking (tekenen staat meteen aan; ▦ zet
+  de ruitjes aan/uit). Bladeren
+  met de knoppen, de pijltjestoetsen of PageUp/PageDown (presenter-clicker),
+  of klik op een zijkolom. Esc sluit; je komt terug op die opgave.
 - **Bord**: pen (P), gum (G), verschuiven (H of rechtermuisknop slepen).
   Scrollen = omlaag, Shift+scroll = opzij, Ctrl+scroll = zoomen.
   `⌂` springt terug naar het beginpunt. Ctrl+Z = ongedaan maken.
