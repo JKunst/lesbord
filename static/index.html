@@ -266,15 +266,22 @@
   .rot-zij.leeg{visibility:hidden}
   .rot-zij-vak{flex:1;min-height:0;overflow:hidden;position:relative}
   .rot-zij-vak .inhoud{position:relative}
-  .rot-zij-vak img,#rot-nu-scroll img{width:100%;display:block}
+  .rot-zij-vak img,#rot-nu-opgave img{width:100%;display:block}
+  /* uitwerking in de zijkolom: onder de opgave, eigen canvas */
+  .rot-zij-vak .uitw{position:relative;border-top:1px dashed var(--line);margin-top:6px}
   .rot-zij-vak canvas{position:absolute;left:0;top:0;pointer-events:none}
+  /* de opgave staat vast bovenin; alleen de uitwerkruimte eronder scrollt */
+  #rot-nu-opgave{flex:none;max-height:45%;overflow:auto}
   .rot-vak{flex:1;min-height:0;position:relative}
+  #rot-nu-vak{border-top:1px dashed var(--line);margin-top:8px}
   /* geen scrollbalk: dan is de afbeelding even breed als het tekencanvas, net als in de zijkolommen */
   #rot-nu-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
   #rot-nu-scroll::-webkit-scrollbar{display:none}
   /* lege ruimte onder de opgave voor de uitwerking */
-  #rot-nu-scroll .ruimte{height:100%;border-top:1px dashed var(--line);margin-top:6px}
+  #rot-nu-scroll .ruimte{height:200%}
   #rot-nu-scroll.ruitjes .ruimte{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+  #rot-scrollknoppen{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:6px}
+  #rot-scrollknoppen button{padding:10px 14px;font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(20,30,50,.1)}
   .rot-geen{border:2px dashed var(--line);border-radius:10px;padding:24px 14px;text-align:center;color:var(--muted);font-size:14px}
   #rot-voet{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px}
   #rot-voet button{padding:12px 22px;font-size:16px}
@@ -673,10 +680,15 @@
     <div class="rot-paneel" id="rot-nu">
       <div class="rot-label">Nu</div>
       <div class="rot-naam"></div>
+      <div id="rot-nu-opgave"></div>
       <div class="rot-vak" id="rot-nu-vak">
-        <div id="rot-nu-scroll"></div>
+        <div id="rot-nu-scroll"><div class="ruimte"></div></div>
         <div class="teken-toolbar" id="rot-nu-toolbar">
           <button id="rot-ruit-toggle" onclick="toggleRotRuit()" title="Ruitjes onder de opgave aan/uit">▦</button>
+        </div>
+        <div id="rot-scrollknoppen">
+          <button onclick="rotScrol(-1)" title="Uitwerking omhoog">▲</button>
+          <button onclick="rotScrol(1)" title="Uitwerking omlaag">▼</button>
         </div>
       </div>
     </div>
@@ -1235,9 +1247,10 @@ const snippetLaag = maakTekenlaag({
 });
 
 /* ============ OPGAVEN ROTEREN (vorige / nu / hierna) ============ */
-// Volledig scherm met drie kolommen. De huidige opgave staat groot in het
-// midden met eronder lege ruimte voor de uitwerking; daar ligt een tekenlaag
-// (per opgave opgeslagen in o.uitwerking). De zijkolommen tonen de vorige en
+// Volledig scherm met drie kolommen. De huidige opgave staat groot en vast
+// bovenin het midden; daaronder scrollt een uitwerkruimte (optioneel ruitjes)
+// met een tekenlaag (per opgave opgeslagen in o.uitwerking, y gemeten vanaf
+// de bovenkant van die ruimte). De zijkolommen tonen de vorige en
 // de volgende opgave verkleind, met hun uitwerking. Alle punten staan relatief
 // aan de breedte (yRel), dus verkleind tekenen is gewoon schalen.
 const rotScherm = document.getElementById("rot-scherm");
@@ -1278,6 +1291,26 @@ function toggleRotRuit(){
   zetRotRuit();
   markDirty();
 }
+// Uitwerkruimte: minstens twee schermhoogtes, en altijd een scherm voorbij de
+// laagste streek. Scroll je tegen de onderkant, dan groeit het papier mee.
+const rotRuimteEl = rotScroll.querySelector(".ruimte");
+function rotRuimte(opnieuw){
+  const W = rotScroll.clientWidth, H = rotScroll.clientHeight;
+  if(!W || !les) return;
+  let maxY = 0;
+  for(const s of les.content.opgaven[actieveOpgave].uitwerking || []) for(const pt of s.pts) maxY = Math.max(maxY, pt[1]);
+  const nodig = Math.max(H*2, maxY*W + H);
+  const nu = opnieuw ? 0 : rotRuimteEl.offsetHeight;
+  rotRuimteEl.style.height = Math.ceil(Math.max(nodig, nu)) + "px";
+}
+rotScroll.addEventListener("scroll", () => {
+  if(rotScroll.scrollTop + rotScroll.clientHeight > rotScroll.scrollHeight - 80)
+    rotRuimteEl.style.height = (rotRuimteEl.offsetHeight + rotScroll.clientHeight) + "px";
+});
+// ▲/▼: handig op het smartboard, waar je met de pen niet kunt scrollen
+function rotScrol(d){
+  rotScroll.scrollBy({top: d * rotScroll.clientHeight * 0.6, behavior: "smooth"});
+}
 function rotGa(d){
   const n = actieveOpgave + d;
   if(n < 0 || n >= les.content.opgaven.length) return;
@@ -1287,16 +1320,17 @@ function rotGa(d){
 function renderRotatie(){
   const op = les.content.opgaven, i = actieveOpgave, nu = op[i];
   document.querySelector("#rot-nu .rot-naam").textContent = rotNaam(nu);
-  rotScroll.innerHTML = "";
+  const opg = document.getElementById("rot-nu-opgave");
+  opg.innerHTML = "";
   if(nu.snippet){
     const img = document.createElement("img");
     img.src = nu.snippet;
-    rotScroll.appendChild(img);
+    opg.appendChild(img);
   }else{
-    rotScroll.insertAdjacentHTML("beforeend", `<div class="rot-geen">Nog geen snippet. Plak hier een screenshot van de opgave (Ctrl+V).</div>`);
+    opg.innerHTML = `<div class="rot-geen">Nog geen snippet. Plak hier een screenshot van de opgave (Ctrl+V).</div>`;
   }
-  rotScroll.insertAdjacentHTML("beforeend", `<div class="ruimte"></div>`);
   rotScroll.scrollTop = 0;
+  rotRuimte(true);
   zetRotRuit();
   rotLaag.nieuweInhoud();
   rotZijTekenaars = [rotZijPaneel("rot-vorige", op[i-1]), rotZijPaneel("rot-hierna", op[i+1])].filter(Boolean);
@@ -1315,14 +1349,16 @@ function rotZijPaneel(id, o){
   const inhoud = document.createElement("div");
   inhoud.className = "inhoud";
   const cv = document.createElement("canvas");
+  const uitw = document.createElement("div");
+  uitw.className = "uitw";
+  uitw.appendChild(cv);
   const tekenZij = () => {
     const W = inhoud.clientWidth, streken = o.uitwerking || [];
     if(!W) return;
-    // de uitwerking kan onder de afbeelding doorlopen: maak de inhoud hoog genoeg
     let maxY = 0;
     for(const s of streken) for(const pt of s.pts) maxY = Math.max(maxY, pt[1]);
-    inhoud.style.minHeight = Math.ceil(maxY*W + 8) + "px";
-    const H = inhoud.clientHeight, dpr = window.devicePixelRatio || 1;
+    const H = Math.ceil(maxY*W + 8), dpr = window.devicePixelRatio || 1;
+    uitw.style.height = H + "px";
     cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr));
     cv.style.width = W + "px"; cv.style.height = H + "px";
     const ctx = cv.getContext("2d");
@@ -1338,13 +1374,15 @@ function rotZijPaneel(id, o){
   }else{
     inhoud.insertAdjacentHTML("beforeend", `<div class="rot-geen">Geen snippet</div>`);
   }
-  inhoud.appendChild(cv);
+  inhoud.appendChild(uitw);
   vak.appendChild(inhoud);
   requestAnimationFrame(tekenZij);
   return tekenZij;
 }
 new ResizeObserver(() => {
-  if(rotScherm.classList.contains("open")) rotZijTekenaars.forEach(f => f());
+  if(!rotScherm.classList.contains("open")) return;
+  rotZijTekenaars.forEach(f => f());
+  rotRuimte(false);
 }).observe(document.getElementById("rot-panelen"));
 
 document.addEventListener("keydown", e => {
