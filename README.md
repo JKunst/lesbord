@@ -1,10 +1,49 @@
 # Lesbord
 
-Digitaal lesbord voor wiskundelessen op het smartboard. Vervangt de rommelige
-OneNote-workflow: leerdoelen altijd bovenin, een theorieblok, per opgave een
-snippet uit het boek links en een oneindig ruitjesbord rechts, plus een
-lestimer rechtsonder. Lessen zijn per klas geordend en worden automatisch
-opgeslagen.
+Digitaal lesbord voor wiskundelessen op het smartboard, in de huisstijl van het
+Corderius College. Leerdoelen bovenin, daaronder een inklapbaar theorieblok, dan
+de opgaven als knoppen met links de tekst en rechts een oneindig ruitjesbord, en
+helemaal rechts de NumWorks-rekenmachine. Lessen zijn per klas geordend en worden
+automatisch opgeslagen.
+
+## Opgavenbank
+
+Opgaven staan als tekst (met LaTeX) in een bank, in sets per periode. Eén keer
+vullen, daarna per les kiezen.
+
+**Vullen**: beginscherm → **Opgavenbank** → **+ Opgaven importeren**.
+Kopieer de opdracht voor Claude, plak die in Claude samen met foto's of een pdf
+van de opgaven, en open het bestand dat je terugkrijgt met **Bestand kiezen**. Opnieuw importeren werkt een opgave
+met hetzelfde nummer in dezelfde paragraaf bij. Klik op een opgave om tekst,
+antwoord of figuur aan te passen. Met **Exporteren** krijg je de set als JSON,
+bijvoorbeeld voor een collega.
+
+**Klaarzetten**: bij een nieuwe les met **Aanmaken en opgaven kiezen**, bij een
+bestaande les met de lijstknop in het overzicht, of tijdens de les met
+**Opgaven kiezen**. De volgorde waarin je ze aantikt is de volgorde in de les.
+
+**Figuren** zitten als data-URI in de JSON (`afbeelding`), zowel bij importeren als
+bij exporteren. Claude moet daarvoor code kunnen uitvoeren. Ontbreekt er een, dan
+toont de opgave "Figuur ontbreekt nog"; plak hem één keer (Ctrl+V op de opgave)
+en hij staat in alle lessen.
+
+```json
+{
+  "set": "Havo 5 wiskunde A - periode 2",
+  "opgaven": [
+    {"nummer": "R12", "titel": "Bacteriën in een kweek", "paragraaf": "9.2",
+     "paragraaf_titel": "Exponentiële groei", "blz": "48",
+     "tekst": "Er geldt $N = 250 \\cdot 1,08^t$.",
+     "delen": ["Bereken $N$ voor $t = 5$."],
+     "figuur": "grafiek van N tegen t",
+     "afbeelding": "data:image/png;base64,...", "antwoord": ""}
+  ]
+}
+```
+
+De bank staat in `lesbord.db`, niet in git: zet de boekteksten ook niet in de
+repository. Een les bewaart een kopie van zijn opgaven en overleeft dus het
+verwijderen van een set; een correctie in de bank komt wel in de les terug.
 
 ## Bediening tijdens de les
 
@@ -14,24 +53,25 @@ opgeslagen.
   de timer op de ingestelde lesduur. Later opnieuw oproepen via de
   **Start**-knop links bovenin.
 - **Tekenen over blokken**: theorie, afspraken, startopdracht en de
-  opgave-snippet hebben elk rechtsboven een ✏️-knopje. Aanzetten = tekenen
+  opgave-snippet hebben elk rechtsboven een potloodknopje. Aanzetten = tekenen
   in rood/blauw/zwart, met gum, ongedaan maken en wissen. De tekening wordt
   per les opgeslagen (bij de snippet per opgave) en scrollt mee met de inhoud.
 - **Leerdoelen**: typ direct in de balk bovenaan.
 - **Theorie**: typ of plak screenshots (Ctrl+V). Inklapbaar via het kopje.
-- **Opgaven**: tabs boven het linkerpaneel. `+` voor een nieuwe opgave,
-  dubbelklik om te hernoemen. Klik in het linkerpaneel en plak (Ctrl+V) een
-  screenshot van de opgave. Elke opgave heeft een eigen bord.
-- **Opgaven roteren**: de knop **Opgaven** bovenin opent een volledig scherm
-  met de vorige, huidige en volgende opgave naast elkaar. Onder de huidige
-  opgave is ruimte voor de uitwerking (tekenen staat meteen aan; ▦ zet
-  de ruitjes aan/uit). Bladeren
-  met de knoppen, de pijltjestoetsen of PageUp/PageDown (presenter-clicker),
-  of klik op een zijkolom. Esc sluit; je komt terug op die opgave.
+- **Opgaven**: knoppen onder de theorie. **Opgaven kiezen** haalt ze uit de
+  opgavenbank, `+` maakt een eigen opgave of leeg bord (klik links en plak
+  een afbeelding), dubbelklik hernoemt. Elke opgave heeft een eigen bord.
+  **A−/A+** maakt de tekst kleiner of groter, **Antwoord** verschijnt als de
+  opgave een antwoord heeft.
+- **Rekenmachine**: de knop rechtsboven toont of verbergt de NumWorks. Heeft
+  internet nodig (simulator van numworks.com).
+- **Roteren**: volledig scherm met de vorige, huidige en volgende opgave naast
+  elkaar en ruimte voor de uitwerking. Bladeren met de knoppen, de
+  pijltjestoetsen of PageUp/PageDown; Esc sluit.
 - **Bord**: pen (P), gum (G), verschuiven (H of rechtermuisknop slepen).
   Scrollen = omlaag, Shift+scroll = opzij, Ctrl+scroll = zoomen.
   `⌂` springt terug naar het beginpunt. Ctrl+Z = ongedaan maken.
-- **Groepjes**: 👥 rechtsboven op het bord opent een paneel met
+- **Groepjes**: de knop rechtsboven opent een paneel met
   aanwezigheid (tik een naam aan = afwezig) en een hussel-knop voor
   groepjes van 2, 3 of 4. Namen zet je per klas op het beginscherm — of
   neem ze over uit de huiswerkcontrole (knop **↓ Uit huiswerkcontrole** in
@@ -41,9 +81,9 @@ opgeslagen.
   niet gemaakt, grijs = nog niet gecontroleerd). Klik erop voor eenzelfde
   balkje per controlemoment. De cijfers komen live uit de huiswerkcontrole
   en verschijnen alleen als er een klas met dezelfde naam bestaat.
-- **Timer**: klik op de klok rechtsonder, kies een preset of aantal minuten.
+- **Timer**: klik op de klok rechtsboven, kies een preset of aantal minuten.
   Onder de 5 minuten wordt hij rood.
-- **Les kopiëren**: in het overzicht via ⧉ — handig als je dezelfde les aan
+- **Les kopiëren**: in het overzicht via de kopieerknop — handig als je dezelfde les aan
   meerdere klassen geeft (bord-inkt gaat mee, dus meestal kopieer je vóór de les).
 
 ## Huiswerkcontrole
@@ -52,14 +92,14 @@ De huiswerkcontrole-app draait mee onder **`/huiswerk/`** (op de VPS dus
 `https://…/lesbord/huiswerk/`). Handig tijdens de les: open het lesbord op je
 laptop en doe de huiswerkcheck op je telefoon — beide zitten achter hetzelfde
 wachtwoord, dus je logt maar één keer in. Je opent het via de link
-**Huiswerkcontrole ↗** op het startscherm of de knop **📋 Huiswerk** in de
+**Huiswerkcontrole ↗** op het startscherm of de knop **Huiswerk** in de
 balk bovenin een les.
 
 **Koppeling lesbord ↔ huiswerkcontrole** loopt via de **klasnaam** (dezelfde
 naam in beide, hoofdletterongevoelig). Zolang die overeenkomt:
 
 - neem je de leerlingnamen in het lesbord over uit de huiswerkcontrole met
-  **↓ Uit huiswerkcontrole** in het namenvenster (👥 op het beginscherm), en
+  **↓ Uit huiswerkcontrole** in het namenvenster (leerlingenknop op het beginscherm), en
 - zie je in de balk bovenin een les de huiswerkbalk (groen/rood/grijs) met
   het klaspercentage, uitklapbaar per controlemoment.
 
@@ -81,7 +121,7 @@ uvicorn main:app --port 8600
 
 ```bash
 sudo mkdir -p /opt/lesbord && sudo chown streamlit:streamlit /opt/lesbord
-# kopieer main.py, requirements.txt, static/ en huiswerk/ naar /opt/lesbord (git of scp)
+# kopieer main.py, opgavenbank.py, requirements.txt, static/ en huiswerk/ naar /opt/lesbord (git of scp)
 # (wil je bestaande huiswerkdata meenemen? kopieer dan ook huiswerk.db mee)
 cd /opt/lesbord
 python3 -m venv venv
@@ -146,7 +186,7 @@ location /lesbord/ {
 
 ## Data & back-up
 
-- `lesbord.db` — SQLite met klassen en lessen (inkt als JSON).
+- `lesbord.db` — SQLite met klassen, lessen (inkt als JSON) en de opgavenbank.
 - `uploads/` — geplakte afbeeldingen.
 
 Back-up = die twee dingen kopiëren. Eén cronregel is genoeg:

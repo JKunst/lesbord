@@ -9,15 +9,16 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <style>
   :root{
-    --ink:#1c2733; --muted:#66717f; --paper:#f4f6f3; --panel:#ffffff;
-    --accent:#2451b3; --accent-soft:#e8eefb; --line:#dde3ea;
-    --grid:#d9e3f2; --board:#fdfdfa; --warn:#c62828; --ok:#2e7d32;
-    --r:10px;
+    /* Corderius-huisstijl: rood als enige accent, zwarte tekst, wit en grijs */
+    --ink:#000; --muted:#444; --paper:#f5f5f5; --panel:#fff;
+    --accent:#cc0e44; --accent-soft:#fbe9ee; --line:#d0d0d0;
+    --grid:#dfe3ea; --board:#fff; --warn:#a00b36; --ok:#2e7d32;
+    --r:15px; --letter:Calibri,Carlito,Lato,Nunito,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px}
+  body{font:16px/1.45 var(--letter);color:var(--ink);background:var(--paper)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px}
   button:hover{border-color:var(--accent)}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -27,7 +28,7 @@
 
   /* ---------- HOME ---------- */
   #home{max-width:1100px;margin:0 auto;padding:36px 24px}
-  #home h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+  #home h1{font-size:36px;color:var(--accent)}
   #home .sub{margin:0 0 28px}
   .home-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
   .klas-list{display:flex;flex-direction:column;gap:8px}
@@ -51,16 +52,15 @@
   #les{display:none;height:100vh;flex-direction:column}
   #les.open{display:flex}
 
-  #topbar{position:relative;display:flex;align-items:flex-start;gap:14px;background:var(--klas,var(--panel));border-bottom:1px solid var(--line);padding:8px 14px;flex:none}
-  #topbar-rechts{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;padding-top:4px}
-  #topbar .crumb{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;text-align:right;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  #topbar{position:relative;display:flex;align-items:center;gap:14px;background:var(--panel);border-bottom:2px solid var(--accent);padding:8px 14px;flex:none;z-index:30}
+  #topbar .crumb{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}
   #doelen{flex:1;min-width:0;font-size:17px;font-weight:600;padding:6px 10px;border-radius:8px}
   #doelen:empty::before{content:"Leerdoelen van deze les…";color:var(--muted);font-weight:400}
-  #savestate{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+  #savestate{font-size:12px;color:var(--muted);white-space:nowrap}
 
   /* huiswerk-balk in de topbar */
   #hw-balk{display:none;align-items:center;gap:8px;cursor:pointer;flex:none;padding:4px 6px;border-radius:8px}
-  #hw-balk:hover{background:rgba(255,255,255,.55)}
+  #hw-balk:hover{background:var(--paper)}
   #hw-balk.leeg{cursor:default}
   #hw-balk.leeg:hover{background:none}
   #hw-pct{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -68,7 +68,7 @@
   .hw-bar > i{display:block;height:100%}
   .hw-bar .g{background:var(--ok)} .hw-bar .r{background:var(--warn)} .hw-bar .x{background:#d7dce3}
   #hw-paneel{display:none;position:absolute;top:100%;right:14px;z-index:30;width:320px;max-height:60vh;overflow:auto;
-             background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,50,.14);padding:12px}
+             background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
   #hw-paneel.open{display:block}
   .hw-moment{margin-bottom:10px}
   .hw-moment .kop{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:3px}
@@ -78,10 +78,6 @@
   .hw-legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
   .hw-legenda span{display:inline-flex;align-items:center;gap:5px}
   .hw-legenda i{width:11px;height:11px;border-radius:3px;display:inline-block}
-
-  /* Huiswerk + Studiewijzer onder elkaar in de topbar */
-  #hw-knoppen{display:flex;flex-direction:column;gap:4px;flex:none}
-  #hw-knoppen button{padding:5px 12px;font-size:13px;text-align:left}
 
   /* Hw-blokje: huiswerk voor deze week (vrije tekst, per klas) */
   #hw-tekst-blok{display:flex;align-items:center;flex:none}
@@ -97,9 +93,9 @@
   /* Tekenlaag: canvas + werkbalkje over een scrollend blok (theorie, startscherm, snippet) */
   .teken-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
   .tekenen > .teken-canvas{pointer-events:auto;cursor:crosshair}
-  .teken-toolbar{position:absolute;top:8px;right:12px;z-index:3;display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 2px 8px rgba(20,30,50,.1)}
+  .teken-toolbar{position:absolute;top:8px;right:12px;z-index:3;display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px}
   .teken-toolbar button{padding:5px 8px;font-size:13px;border-radius:6px;line-height:1}
-  .teken-toolbar button.on{background:var(--accent-soft);border-color:var(--accent)}
+
   .teken-toolbar.subtiel{opacity:.55;transition:opacity .15s}
   .teken-toolbar.subtiel:hover,.tekenen > .teken-toolbar.subtiel{opacity:1}
   .tl-extra{display:none;gap:4px;align-items:center}
@@ -113,7 +109,7 @@
   #theorie-wrap.dicht #theorie-canvas-wrap,#theorie-wrap.dicht #theorie-resizer{display:none}
 
   #werk{flex:1;display:flex;min-height:0}
-  #opgave-kolom{width:360px;min-width:220px;max-width:60vw;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line)}
+  #opgave-kolom{width:40%;min-width:220px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line)}
   #splitter{width:7px;flex:none;cursor:col-resize;background:transparent;position:relative;z-index:2;touch-action:none;user-select:none}
   #splitter::before{content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px}
   #splitter:hover,#splitter.slepen{background:var(--accent-soft)}
@@ -123,21 +119,22 @@
   body.sleept.rij{cursor:row-resize}
   body.sleept.kolom{cursor:col-resize}
 
-  #opgave-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
-  .otab{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}
+  #opgave-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .otab{padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:16px;font-weight:700}
+  .otab.los{font-weight:400}
   .otab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   #snippet-wrap{flex:1;position:relative;min-height:0}
-  #snippet{position:absolute;inset:0;overflow:auto;padding:12px;outline:none}
-  #snippet img{width:100%;border:1px solid var(--line);border-radius:6px}
+  #snippet{position:absolute;inset:0;overflow:auto;padding:16px 18px;outline:none}
+  #snippet > img{width:100%;border:1px solid var(--line);border-radius:6px}
   #snippet .hint{border:2px dashed var(--line);border-radius:var(--r);padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
   #snippet:focus .hint{border-color:var(--accent)}
 
   #board-wrap{flex:1;position:relative;min-width:0;background:var(--board)}
   #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 
-  #toolbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+  #toolbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
   #toolbar button{padding:8px 11px;border-radius:8px;font-size:15px;line-height:1}
-  #toolbar button.on{background:var(--accent-soft);border-color:var(--accent)}
+
   #toolbar-inner{display:flex;gap:6px;align-items:center}
   #toolbar.dicht #toolbar-inner{display:none}
   #toolbar-toggle{padding:8px 10px}
@@ -150,13 +147,13 @@
   #zoomlbl{align-self:center;font-size:12px;color:var(--muted);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 
   /* ---------- STARTSCHERM ---------- */
-  #start-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);background:color-mix(in srgb, var(--klas-rand,#142032) 55%, rgba(20,30,50,.35));z-index:40;display:none;padding:22px;flex-direction:column}
+  #start-scherm{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;padding:22px;flex-direction:column}
   #start-scherm.open{display:flex}
-  #start-kop{display:flex;align-items:center;gap:14px;color:#fff;text-shadow:0 1px 3px rgba(20,30,50,.45);margin-bottom:14px;flex:none}
-  #start-kop h2{margin:0;font-size:21px;font-weight:600}
+  #start-kop{display:flex;align-items:center;gap:14px;color:var(--ink);padding-bottom:12px;border-bottom:2px solid var(--accent);margin-bottom:14px;flex:none}
+  #start-kop h2{margin:0;font-size:26px;font-weight:700;color:var(--accent)}
   #start-kop .k{font-size:14px;opacity:.8}
   #start-panelen{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
-  .start-paneel{background:var(--panel);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;min-height:0;box-shadow:0 6px 24px rgba(20,30,50,.2)}
+  .start-paneel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;min-height:0}
   .start-paneel h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);flex:none}
   .start-body{flex:1;overflow:auto;min-height:0}
   .start-body.tekenvlak{position:relative;overflow:hidden}
@@ -169,13 +166,13 @@
   #startopdracht img{max-width:100%;display:block;margin:10px 0;border:1px solid var(--line);border-radius:8px}
   .start-paneel .voet{flex:none;padding-top:10px;font-size:13px;color:var(--muted)}
   #start-voet{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:16px}
-  #start-voet .lbl{color:#fff;font-size:14px}
+  #start-voet .lbl{font-size:14px}
   #start-voet input{width:74px}
   #start-voet button{padding:12px 22px;font-size:16px}
-  #slot-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);z-index:40;display:none;padding:22px;flex-direction:column}
+  #slot-scherm{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;padding:22px;flex-direction:column}
   #slot-scherm.open{display:flex}
-  #slot-kop{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:14px;flex:none}
-  #slot-kop h2{margin:0;font-size:21px;font-weight:600}
+  #slot-kop{display:flex;align-items:center;gap:14px;color:var(--ink);padding-bottom:12px;border-bottom:2px solid var(--accent);margin-bottom:14px;flex:none}
+  #slot-kop h2{margin:0;font-size:26px;font-weight:700;color:var(--accent)}
   #slot-kop .k{font-size:14px;opacity:.8}
   #slot-panelen{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
   #slotvragen,#slotantwoorden{height:100%;font-size:19px;line-height:1.5;outline:none}
@@ -185,10 +182,10 @@
   #slot-voet{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:16px}
   #slot-voet button{padding:12px 22px;font-size:16px}
   /* ---------- STUDIEWIJZER (één afbeelding per klas) ---------- */
-  #sw-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);z-index:40;display:none;padding:22px;flex-direction:column}
+  #sw-scherm{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;padding:22px;flex-direction:column}
   #sw-scherm.open{display:flex}
-  #sw-kop{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:14px;flex:none}
-  #sw-kop h2{margin:0;font-size:21px;font-weight:600}
+  #sw-kop{display:flex;align-items:center;gap:14px;color:var(--ink);padding-bottom:12px;border-bottom:2px solid var(--accent);margin-bottom:14px;flex:none}
+  #sw-kop h2{margin:0;font-size:26px;font-weight:700;color:var(--accent)}
   #sw-kop .k{font-size:14px;opacity:.8}
   #sw-paneel{flex:1;min-height:0;display:flex}
   #sw-paneel .start-paneel{flex:1}
@@ -205,19 +202,16 @@
   .antw-paneel.getoond .antw-sluier{display:none}
 
   /* ---------- GROEPJES ---------- */
-  #groep-knop{position:absolute;right:14px;top:10px;font-size:17px;padding:8px 12px;border-radius:10px;box-shadow:0 2px 10px rgba(20,30,50,.08);z-index:6}
-  #groepen-paneel{position:fixed;top:0;right:0;bottom:0;width:270px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(20,30,50,.10);padding:14px;overflow:auto;transform:translateX(105%);transition:transform .22s ease;z-index:20}
+  #groepen-paneel{position:fixed;top:0;right:0;bottom:0;width:270px;background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto;transform:translateX(105%);transition:transform .22s ease;z-index:35}
   #groepen-paneel.open{transform:none}
-  #timer{transition:right .22s ease}
-  #groepen-paneel.open ~ #timer{right:284px}
   @media (prefers-reduced-motion: reduce){#groepen-paneel{transition:none}}
   .gmaat{padding:6px 12px}
-  .gmaat.on{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+
   #aanwezig-lijst{display:flex;flex-wrap:wrap;gap:6px}
   .lln-chip{padding:5px 10px;font-size:13px;border-radius:99px}
   .lln-chip.afwezig{opacity:.45;text-decoration:line-through;background:#f3f4f6}
 
-  .groep-kaart{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:#fbfcfe}
+  .groep-kaart{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--panel)}
   .groep-kaart h4{margin:0 0 6px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
   .groep-kaart div{font-size:15px;line-height:1.6}
   #aanwezig-lijst{display:flex;flex-wrap:wrap;gap:5px}
@@ -228,22 +222,22 @@
   .hw-pct{font-variant-numeric:tabular-nums;font-weight:600;margin-left:8px}
 
   /* ---------- TIMER ---------- */
-  #timer{position:absolute;right:14px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px rgba(20,30,50,.12);padding:10px 16px;text-align:center;cursor:pointer;user-select:none}
-  #timer .tijd{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  #timer{border:1px solid var(--line);border-radius:10px;padding:4px 14px;text-align:center;cursor:pointer;user-select:none}
+  #timer .tijd{font-size:24px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
   #timer .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   #timer.warn .tijd{color:var(--warn);animation:knip 1s step-end infinite}
   @keyframes knip{50%{opacity:.35}}
   @media (prefers-reduced-motion: reduce){#timer.warn .tijd{animation:none}}
-  #timer-menu{position:absolute;right:14px;bottom:96px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;box-shadow:0 4px 16px rgba(20,30,50,.15);width:240px}
+  #timer-menu{position:absolute;right:14px;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;width:240px}
   #timer-menu.open{display:block}
   #timer-menu .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
   #timer-menu .presets button{padding:6px 10px;font-size:13px}
 
   /* ---------- QUIZ (meerkeuze) ---------- */
-  #quiz-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);z-index:40;display:none;padding:22px;flex-direction:column}
+  #quiz-scherm{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;padding:22px;flex-direction:column}
   #quiz-scherm.open{display:flex}
-  #quiz-kop{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:14px;flex:none}
-  #quiz-kop h2{margin:0;font-size:21px;font-weight:600}
+  #quiz-kop{display:flex;align-items:center;gap:14px;color:var(--ink);padding-bottom:12px;border-bottom:2px solid var(--accent);margin-bottom:14px;flex:none}
+  #quiz-kop h2{margin:0;font-size:26px;font-weight:700;color:var(--accent)}
   #quiz-kop .k{font-size:14px;opacity:.8}
   #quiz-modus{margin-left:auto}
   #quiz-body{flex:1;min-height:0;display:flex}
@@ -251,14 +245,14 @@
   #quiz-scherm.bewerk #quiz-present,#quiz-scherm.bewerk .alleen-present{display:none}
   #quiz-scherm:not(.bewerk) #quiz-edit{display:none}
   /* ---------- OPGAVEN ROTEREN (vorige / nu / hierna) ---------- */
-  #rot-scherm{position:fixed;inset:0;background:rgba(20,30,50,.55);background:color-mix(in srgb, var(--klas-rand,#142032) 55%, rgba(20,30,50,.35));z-index:40;display:none;padding:22px;flex-direction:column}
+  #rot-scherm{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;padding:22px;flex-direction:column}
   #rot-scherm.open{display:flex}
   #rot-panelen{flex:1;min-height:0;display:grid;grid-template-columns:1fr 2.3fr 1fr;gap:18px}
-  .rot-paneel{background:var(--panel);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:0 6px 24px rgba(20,30,50,.2)}
+  .rot-paneel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;display:flex;flex-direction:column;min-height:0;min-width:0}
   .rot-label{flex:none;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
   .rot-naam{flex:none;font-size:17px;font-weight:700;margin:4px 0 10px}
-  #rot-nu{border:3px solid #b3261e}
-  #rot-nu .rot-label{color:#b3261e}
+  #rot-nu{border:3px solid var(--accent)}
+  #rot-nu .rot-label{color:var(--accent)}
   #rot-nu .rot-naam{font-size:20px}
   .rot-zij{cursor:pointer}
   .rot-zij > *{opacity:.7;transition:opacity .15s}
@@ -266,7 +260,7 @@
   .rot-zij.leeg{visibility:hidden}
   .rot-zij-vak{flex:1;min-height:0;overflow:hidden;position:relative}
   .rot-zij-vak .inhoud{position:relative}
-  .rot-zij-vak img,#rot-nu-opgave img{width:100%;display:block}
+  .rot-zij-vak .inhoud > img,#rot-nu-opgave > img{width:100%;display:block}
   /* uitwerking in de zijkolom: onder de opgave, eigen canvas */
   .rot-zij-vak .uitw{position:relative;border-top:1px dashed var(--line);margin-top:6px}
   .rot-zij-vak canvas{position:absolute;left:0;top:0;pointer-events:none}
@@ -281,17 +275,18 @@
   #rot-nu-scroll .ruimte{height:200%}
   #rot-nu-scroll.ruitjes .ruimte{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
   #rot-scrollknoppen{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:6px}
-  #rot-scrollknoppen button{padding:10px 14px;font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(20,30,50,.1)}
+  #rot-scrollknoppen button{padding:10px 14px;font-size:15px;line-height:1}
+  .rot-zij-vak .opg{font-size:calc(var(--opg-maat,20px)*.7)}
   .rot-geen{border:2px dashed var(--line);border-radius:10px;padding:24px 14px;text-align:center;color:var(--muted);font-size:14px}
   #rot-voet{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px}
   #rot-voet button{padding:12px 22px;font-size:16px}
   #rot-voet button:disabled{opacity:.45;cursor:default}
-  #rot-teller{color:#fff;font-size:14px}
+  #rot-teller{font-size:14px}
   #quiz-voet{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px}
   #quiz-voet button{padding:12px 22px;font-size:16px}
   #quiz-voet .alleen-present{margin-left:auto;display:flex;align-items:center;gap:12px}
   #quiz-voet button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
-  #quiz-teller{color:#fff;font-size:15px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+  #quiz-teller{font-size:15px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 
   #quiz-label{flex:none;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:6px;min-height:1em}
   #quiz-vraag{flex:1 1 auto;min-height:0;overflow:auto;font-size:clamp(19px,2.3vw,30px);line-height:1.45;font-weight:600;white-space:pre-line;margin-bottom:16px}
@@ -361,6 +356,103 @@
   #qf-preview .pv-opties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #qf-preview .qopt{font-size:15px;padding:6px 10px;border-width:2px;border-radius:10px;gap:10px;min-height:0;cursor:default}
 
+
+  /* ---------- HUISSTIJL: iconen, merk, bovenbalk ---------- */
+  .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+  #home-kop{display:flex;align-items:center;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--accent);margin-bottom:20px}
+  #home-kop img{height:64px}
+  #home-kop h1{margin:0 0 0 auto}
+  #merk{height:46px;flex:none}
+  #top-links{display:flex;flex-direction:column;gap:6px;flex:none;min-width:0}
+  #top-info,#top-nav{display:flex;align-items:center;gap:6px}
+  #top-nav button{padding:5px 11px;font-size:14px}
+  #klas-pil{background:var(--accent);color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:2px 12px;white-space:nowrap}
+  #klas-pil::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--klas-rand,#fff);border:1.5px solid #fff}
+  #top-gereedschap{display:flex;align-items:center;gap:8px;flex:none}
+  #top-gereedschap > button{padding:10px 12px;font-size:17px;line-height:1}
+  button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  #toolbar .kleur,.teken-toolbar .tkleur{border-radius:50%}
+  #doelen{max-height:68px;overflow:auto;line-height:1.3}
+  #hw-tekst{font-family:var(--letter);border:1px solid var(--line);border-radius:10px}
+  #theorie-head{font-weight:700;color:var(--accent);font-size:15px}
+  @media (max-width:1500px){
+    #topbar{gap:8px;padding:6px 10px}
+    #top-nav button{padding:4px 7px;font-size:13px}
+    #doelen{font-size:15px}
+    #hw-balk .hw-bar{width:60px}
+    #hw-tekst{width:14ch}
+    #timer .lbl{display:none}
+  }
+
+  /* ---------- OPGAVEN ALS TEKST ---------- */
+  #les-body{flex:1;display:flex;min-height:0}
+  #les-links{flex:1;display:flex;flex-direction:column;min-width:0}
+  #opgave-balk{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+  #opgave-acties{display:flex;gap:6px;margin-left:auto;flex:none}
+  #opgave-acties button{padding:7px 12px;font-size:15px}
+  .opg{font-size:var(--opg-maat,20px);line-height:1.5}
+  .opg-kop{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-bottom:.6em}
+  .opg-nr{background:var(--accent);color:#fff;font-weight:700;border-radius:10px;padding:.1em .55em}
+  .opg-titel{font-weight:700;font-size:1.1em}
+  .opg-meta{color:var(--muted);font-size:.75em}
+  .opg-tekst{white-space:pre-line;overflow-wrap:break-word}
+  .opg-deel{display:flex;gap:.7em;margin-top:.6em}
+  .opg-deel > b{color:var(--accent);flex:none;min-width:.8em}
+  .opg-deel > div{flex:1;min-width:0}
+  .opg table{border-collapse:collapse;margin:.5em 0;white-space:normal}
+  .opg td,.opg th{border:1px solid #d0d0d0;padding:.2em .7em;text-align:center}
+  .opg th{background:var(--paper)}
+  .opg img,#snippet .opg img{width:auto;max-width:100%;display:block;margin:.6em 0;border:none}
+  .opg-figuur{border:1px dashed #d0d0d0;border-radius:10px;padding:.5em .8em;margin:.6em 0;color:var(--muted);font-size:.8em}
+  .opg-antw{margin-top:1em;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:.5em .9em}
+  .opg-antw > b{color:var(--accent)}
+  .opg .katex-display{margin:.4em 0;text-align:left;overflow-x:auto;overflow-y:hidden}
+  .opg .katex-display > .katex{text-align:left}
+
+  /* ---------- NUMWORKS ---------- */
+  #gr-paneel{display:none;flex-direction:column;flex:none;width:clamp(280px,21vw,420px);border-left:1px solid var(--line);background:var(--panel)}
+  #gr-paneel.open{display:flex}
+  #gr-kop{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--line)}
+  #gr-kop button{border:none;padding:6px 10px}
+  #gr-paneel iframe{flex:1;width:100%;border:0;min-height:0}
+  body.sleept iframe{pointer-events:none}
+
+  /* ---------- OPGAVENBANK + KIEZER ---------- */
+  .vol-scherm{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;padding:20px 24px;gap:14px}
+  .vol-scherm.open{display:flex}
+  #kies-scherm{z-index:42} #bank-scherm{z-index:44}
+  .vol-kop{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--accent);flex:none}
+  .vol-kop h2{margin:0;color:var(--accent);font-size:26px}
+  .vol-kop .rechts{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .bank-lijst{flex:1;min-height:0;overflow:auto}
+  .bank-lijst h3{color:var(--accent);font-size:18px;margin:18px 0 8px}
+  .bank-lijst h3:first-child{margin-top:0}
+  .bank-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+  .bank-kaart{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid #d0d0d0;border-radius:var(--r);padding:12px 14px;cursor:pointer;min-width:0}
+  .bank-kaart:hover{border-color:var(--accent)}
+  .bank-kaart .nr{flex:none;font-weight:700;font-size:17px;color:var(--accent)}
+  .bank-kaart .tx{flex:1;min-width:0}
+  .bank-kaart .tt{font-weight:700}
+  .bank-kaart .tk{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bank-kaart .fg{font-size:13px;color:var(--accent)}
+  .bank-kaart.gekozen{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bank-kaart.gekozen .nr,.bank-kaart.gekozen .tk,.bank-kaart.gekozen .fg{color:#fff}
+  #kies-voet{display:flex;align-items:center;gap:10px;flex:none;background:var(--panel);border:1px solid #d0d0d0;border-radius:var(--r);padding:12px 16px}
+  #kies-gekozen{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #kies-gekozen button{border-radius:99px;padding:5px 13px}
+  #bank-grid{flex:1;min-height:0;display:grid;grid-template-columns:280px 1fr;gap:22px}
+  #bank-sets{display:flex;flex-direction:column;gap:8px;overflow:auto}
+  #bank-rechts{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+  #bank-import textarea{width:100%;font:13px/1.4 Consolas,monospace;padding:10px;border:1px solid #d0d0d0;border-radius:10px;resize:vertical}
+  #bank-import ol{margin:0 0 14px;padding-left:22px}
+  #bank-melding{font-weight:700}
+  #dlg-opg{width:min(1100px,94vw)}
+  #dlg-opg .twee{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  #dlg-opg label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+  #dlg-opg label input,#dlg-opg label textarea{display:block;width:100%;font:15px/1.4 var(--letter);color:var(--ink);padding:7px 10px;border:1px solid #d0d0d0;border-radius:8px;resize:vertical}
+  #dlg-opg-voorbeeld{--opg-maat:17px;border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow:auto;max-height:66vh}
+
   dialog{border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:320px}
   dialog::backdrop{background:rgba(20,30,50,.35)}
   dialog h3{margin:0 0 14px;font-size:17px}
@@ -368,13 +460,30 @@
 </style>
 </head>
 <body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-gum" viewBox="0 0 24 24"><path d="M7 21l-4.3-4.3a2 2 0 0 1 0-2.8L12.6 4a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L12.4 21zM22 21H7M6 10.6l8.4 8.4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+  <symbol id="i-terug" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-weg" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-ruit" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+  <symbol id="i-groep" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4.2a4 4 0 0 1 0 7.6M18.5 14.6A7 7 0 0 1 22 21"/></symbol>
+  <symbol id="i-gr" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8.5 6h7v3h-7zM9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"/></symbol>
+  <symbol id="i-boek" viewBox="0 0 24 24"><path d="M12 6a4 4 0 0 0-4-3H2v15h7a3 3 0 0 1 3 3 3 3 0 0 1 3-3h7V3h-6a4 4 0 0 0-4 3zM12 6v15"/></symbol>
+  <symbol id="i-lijst" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+  <symbol id="i-kopie" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></symbol>
+  <symbol id="i-huis" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></symbol>
+</svg>
 
 <!-- ================= HOME ================= -->
 <div id="home">
-  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+  <div id="home-kop">
+    <img src="static/merk/logo.svg" alt="Corderius College Amersfoort">
     <h1>Lesbord</h1>
-    <a href="huiswerk/" target="_blank" rel="noopener"
-       style="text-decoration:none;color:var(--accent);font-weight:600;font-size:14px">Huiswerkcontrole ↗</a>
+  </div>
+  <div class="row" style="float:right">
+    <button onclick="toonBank()"><svg class="ic"><use href="#i-boek"/></svg> Opgavenbank</button>
+    <button onclick="window.open('huiswerk/','_blank','noopener')">Huiswerkcontrole</button>
   </div>
   <p class="sub muted">Kies een klas en open of maak een les.</p>
   <div class="home-grid">
@@ -391,28 +500,39 @@
 <!-- ================= LES ================= -->
 <div id="les">
   <div id="topbar">
-    <button onclick="sluitLes()" title="Terug naar overzicht">‹ Overzicht</button>
-    <button onclick="toonStart()" title="Startscherm tonen">Start</button>
-    <button onclick="toonSlot()" title="Vragen en antwoorden voor het einde van de les">Slot</button>
-    <button onclick="toonQuiz()" title="Quizvragen (meerkeuze of open) tonen of maken">Quiz</button>
-    <button onclick="toonRotatie()" title="Door de opgaven bladeren, met ruimte voor de uitwerking">Opgaven</button>
-    <div id="hw-knoppen">
-      <button onclick="window.open('huiswerk/','_blank','noopener')" title="Huiswerkcontrole openen">📋 Huiswerk</button>
-      <button onclick="toonStudiewijzer()" title="Studiewijzer van deze klas tonen">📅 Studiewijzer</button>
-    </div>
-    <div id="hw-tekst-blok" title="Huiswerk voor deze week — geldt voor de hele klas">
-      <textarea id="hw-tekst" rows="3" placeholder="Huiswerk deze week…"></textarea>
+    <img id="merk" src="static/merk/beeldmerk.png" alt="Corderius College">
+    <div id="top-links">
+      <div id="top-info">
+        <span id="klas-pil"></span>
+        <span class="crumb" id="crumb"></span>
+        <span id="savestate"></span>
+      </div>
+      <div id="top-nav">
+        <button onclick="sluitLes()" title="Terug naar overzicht">‹ Overzicht</button>
+        <button onclick="toonStart()" title="Startscherm tonen">Start</button>
+        <button onclick="toonRotatie()" title="Vorige, huidige en volgende opgave naast elkaar">Roteren</button>
+        <button onclick="toonQuiz()" title="Quizvragen (meerkeuze of open) tonen of maken">Quiz</button>
+        <button onclick="toonSlot()" title="Vragen en antwoorden voor het einde van de les">Slot</button>
+        <button onclick="toonStudiewijzer()" title="Studiewijzer van deze klas tonen">Studiewijzer</button>
+        <button onclick="window.open('huiswerk/','_blank','noopener')" title="Huiswerkcontrole openen">Huiswerk</button>
+      </div>
     </div>
     <div id="doelen" contenteditable="true" spellcheck="false" title="Leerdoelen"></div>
+    <div id="hw-tekst-blok" title="Huiswerk voor deze week — geldt voor de hele klas">
+      <textarea id="hw-tekst" rows="2" placeholder="Huiswerk deze week…"></textarea>
+    </div>
     <div id="hw-balk" onclick="toggleHwPaneel(event)" title="Huiswerk — klik voor de controlemomenten">
       <div class="hw-bar" id="hw-bar-mini"></div>
       <span id="hw-pct"></span>
     </div>
-    <div id="topbar-rechts">
-      <span class="crumb" id="crumb"></span>
-      <span id="savestate"></span>
+    <div id="top-gereedschap">
+      <div id="timer" onclick="toggleTimerMenu()">
+        <div class="tijd" id="timer-tijd">–:–</div>
+        <div class="lbl">resterend</div>
+      </div>
+      <button onclick="toggleGroepen()" title="Groepjes maken"><svg class="ic"><use href="#i-groep"/></svg></button>
+      <button id="gr-knop" onclick="toggleGR()" title="NumWorks rekenmachine tonen of verbergen"><svg class="ic"><use href="#i-gr"/></svg></button>
     </div>
-  </div>
   <div id="hw-paneel">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <strong style="font-size:14px">Huiswerk per controlemoment</strong>
@@ -426,78 +546,6 @@
     </div>
   </div>
 
-  <div id="theorie-wrap">
-    <div id="theorie-head" onclick="toggleTheorie()"><span id="theorie-pijl">▾</span> Theorie</div>
-    <div id="theorie-canvas-wrap">
-      <div id="theorie" contenteditable="true" spellcheck="false"></div>
-      <div class="teken-toolbar" id="theorie-toolbar">
-        <button id="theorie-ruit-toggle" onclick="toggleTheorieRuit()" title="Ruitjesachtergrond aan/uit">▦</button>
-      </div>
-    </div>
-    <div id="theorie-resizer" title="Sleep om het theorieblok groter of kleiner te maken"></div>
-  </div>
-
-  <div id="werk">
-    <div id="opgave-kolom">
-      <div id="opgave-tabs"></div>
-      <div id="snippet-wrap">
-        <div id="snippet" tabindex="0"></div>
-        <div class="teken-toolbar subtiel" id="snippet-toolbar"></div>
-      </div>
-    </div>
-    <div id="splitter"></div>
-    <div id="board-wrap">
-      <canvas id="board"></canvas>
-      <div id="toolbar">
-        <button id="toolbar-toggle" onclick="toggleBoardToolbar()" title="Werkbalk in-/uitklappen">◂</button>
-        <span id="toolbar-inner">
-          <button id="tool-pen" class="on" title="Pen (P)" onclick="setTool('pen')">✏️</button>
-          <button id="tool-gum" title="Gum (G)" onclick="setTool('gum')">🧽</button>
-          <button id="tool-hand" title="Verschuiven (H, of rechtermuisknop slepen)" onclick="setTool('hand')">✋</button>
-          <span class="sep"></span>
-          <button class="kleur on" style="background:#1d4ed8" data-c="#1d4ed8" title="Blauw"></button>
-          <button class="kleur" style="background:#c62828" data-c="#c62828" title="Rood"></button>
-          <button class="kleur" style="background:#2e7d32" data-c="#2e7d32" title="Groen"></button>
-          <button class="kleur" style="background:#1c2733" data-c="#1c2733" title="Zwart"></button>
-          <span class="sep"></span>
-          <button id="dikte" title="Lijndikte wisselen" onclick="wisselDikte()">—</button>
-          <span class="sep"></span>
-          <button title="Ongedaan maken (Ctrl+Z)" onclick="undo()">↩</button>
-          <button title="Bord van deze opgave wissen" onclick="wisBord()">🗑</button>
-        </span>
-      </div>
-      <div id="zoomctl">
-        <button onclick="zoomStap(1.2)" title="Inzoomen">+</button>
-        <span id="zoomlbl">100%</span>
-        <button onclick="zoomStap(1/1.2)" title="Uitzoomen">−</button>
-        <button onclick="resetView()" title="Terug naar begin">⌂</button>
-      </div>
-      <button id="groep-knop" onclick="toggleGroepen()" title="Groepjes maken">👥</button>
-      <div id="groepen-paneel">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <strong>Groepjes</strong>
-          <button class="icon-btn" onclick="toggleGroepen()">✕</button>
-        </div>
-        <div class="row" style="margin-bottom:10px">
-          <span class="muted" style="font-size:13px">Grootte:</span>
-          <button class="gmaat" data-n="2">2</button>
-          <button class="gmaat on" data-n="3">3</button>
-          <button class="gmaat" data-n="4">4</button>
-        </div>
-        <div id="aanwezig-kop" class="muted" style="font-size:13px;margin-bottom:6px"></div>
-        <div id="aanwezig-lijst" style="margin-bottom:12px"></div>
-        <details id="aanwezig-blok" style="margin-bottom:10px">
-          <summary style="cursor:pointer;font-size:14px">Aanwezigheid <span id="aanwezig-teller" class="muted"></span></summary>
-          <p class="muted" style="font-size:12px;margin:6px 0">Tik een naam aan om die als afwezig te markeren.</p>
-          <div id="aanwezig-lijst"></div>
-        </details>
-        <button class="primary" style="width:100%" onclick="maakGroepjes()">🎲 Hussel groepjes</button>
-        <div id="groepen-lijst"></div>
-      </div>
-      <div id="timer" onclick="toggleTimerMenu()">
-        <div class="tijd" id="timer-tijd">–:–</div>
-        <div class="lbl">resterend</div>
-      </div>
       <div id="timer-menu">
         <div class="presets">
           <button onclick="startTimer(30)">30</button><button onclick="startTimer(45)">45</button>
@@ -509,8 +557,88 @@
         <div class="row"><button onclick="pauzeerTimer()" id="timer-pauze">Pauze</button>
           <button onclick="stopTimer()">Reset</button></div>
       </div>
+  </div>
+
+  <div id="les-body">
+  <div id="les-links">
+  <div id="theorie-wrap">
+    <div id="theorie-head" onclick="toggleTheorie()"><span id="theorie-pijl">▾</span> Theorie</div>
+    <div id="theorie-canvas-wrap">
+      <div id="theorie" contenteditable="true" spellcheck="false"></div>
+      <div class="teken-toolbar" id="theorie-toolbar">
+        <button id="theorie-ruit-toggle" onclick="toggleTheorieRuit()" title="Ruitjesachtergrond aan/uit"><svg class="ic"><use href="#i-ruit"/></svg></button>
+      </div>
+    </div>
+    <div id="theorie-resizer" title="Sleep om het theorieblok groter of kleiner te maken"></div>
+  </div>
+
+  <div id="opgave-balk">
+    <div id="opgave-tabs"></div>
+    <div id="opgave-acties">
+      <button id="antw-knop" onclick="toggleAntwoord()">Antwoord</button>
+      <button onclick="zetOpgMaat(-2)" title="Tekst kleiner">A−</button>
+      <button onclick="zetOpgMaat(2)" title="Tekst groter">A+</button>
     </div>
   </div>
+
+  <div id="werk">
+    <div id="opgave-kolom">
+      <div id="snippet-wrap">
+        <div id="snippet" tabindex="0"></div>
+        <div class="teken-toolbar subtiel" id="snippet-toolbar"></div>
+      </div>
+    </div>
+    <div id="splitter"></div>
+    <div id="board-wrap">
+      <canvas id="board"></canvas>
+      <div id="toolbar">
+        <button id="toolbar-toggle" onclick="toggleBoardToolbar()" title="Werkbalk in-/uitklappen">◂</button>
+        <span id="toolbar-inner">
+          <button id="tool-pen" class="on" title="Pen (P)" onclick="setTool('pen')"><svg class="ic"><use href="#i-pen"/></svg></button>
+          <button id="tool-gum" title="Gum (G)" onclick="setTool('gum')"><svg class="ic"><use href="#i-gum"/></svg></button>
+          <button id="tool-hand" title="Verschuiven (H, of rechtermuisknop slepen)" onclick="setTool('hand')"><svg class="ic"><use href="#i-hand"/></svg></button>
+          <span class="sep"></span>
+          <button class="kleur on" style="background:#1d4ed8" data-c="#1d4ed8" title="Blauw"></button>
+          <button class="kleur" style="background:#c62828" data-c="#c62828" title="Rood"></button>
+          <button class="kleur" style="background:#2e7d32" data-c="#2e7d32" title="Groen"></button>
+          <button class="kleur" style="background:#1c2733" data-c="#1c2733" title="Zwart"></button>
+          <span class="sep"></span>
+          <button id="dikte" title="Lijndikte wisselen" onclick="wisselDikte()">—</button>
+          <span class="sep"></span>
+          <button title="Ongedaan maken (Ctrl+Z)" onclick="undo()"><svg class="ic"><use href="#i-terug"/></svg></button>
+          <button title="Bord van deze opgave wissen" onclick="wisBord()"><svg class="ic"><use href="#i-weg"/></svg></button>
+        </span>
+      </div>
+      <div id="zoomctl">
+        <button onclick="zoomStap(1.2)" title="Inzoomen">+</button>
+        <span id="zoomlbl">100%</span>
+        <button onclick="zoomStap(1/1.2)" title="Uitzoomen">−</button>
+        <button onclick="resetView()" title="Terug naar begin"><svg class="ic"><use href="#i-huis"/></svg></button>
+      </div>
+      <div id="groepen-paneel">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <strong>Groepjes</strong>
+          <button class="icon-btn" onclick="toggleGroepen()">✕</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <span class="muted" style="font-size:13px">Grootte:</span>
+          <button class="gmaat" data-n="2">2</button>
+          <button class="gmaat on" data-n="3">3</button>
+          <button class="gmaat" data-n="4">4</button>
+        </div>
+        <div class="muted" style="font-size:13px;margin-bottom:6px">Aanwezig <span id="aanwezig-teller"></span> — tik een naam aan voor afwezig</div>
+        <div id="aanwezig-lijst" style="margin-bottom:12px"></div>
+        <button class="primary" style="width:100%" onclick="maakGroepjes()">Hussel groepjes</button>
+        <div id="groepen-lijst"></div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /les-links -->
+  <aside id="gr-paneel">
+    <div id="gr-kop">NumWorks <button onclick="toggleGR()" title="Rekenmachine sluiten">✕</button></div>
+    <iframe title="NumWorks rekenmachine" allow="clipboard-write"></iframe>
+  </aside>
+  </div><!-- /les-body -->
 </div>
 
 <!-- ================= STARTSCHERM ================= -->
@@ -567,7 +695,7 @@
       </div>
       <div class="voet">Typ of plak (Ctrl+V). Wordt bij deze les opgeslagen.</div>
       <div class="antw-sluier">
-        <button class="primary" onclick="toonAntwoorden()">👁 Toon antwoorden</button>
+        <button class="primary" onclick="toonAntwoorden()">Toon antwoorden</button>
       </div>
     </div>
   </div>
@@ -684,7 +812,7 @@
       <div class="rot-vak" id="rot-nu-vak">
         <div id="rot-nu-scroll"><div class="ruimte"></div></div>
         <div class="teken-toolbar" id="rot-nu-toolbar">
-          <button id="rot-ruit-toggle" onclick="toggleRotRuit()" title="Ruitjes onder de opgave aan/uit">▦</button>
+          <button id="rot-ruit-toggle" onclick="toggleRotRuit()" title="Ruitjes onder de opgave aan/uit"><svg class="ic"><use href="#i-ruit"/></svg></button>
         </div>
         <div id="rot-scrollknoppen">
           <button onclick="rotScrol(-1)" title="Uitwerking omhoog">▲</button>
@@ -706,6 +834,84 @@
   </div>
 </div>
 
+<!-- ================= OPGAVEN KIEZEN VOOR EEN LES ================= -->
+<div id="kies-scherm" class="vol-scherm">
+  <div class="vol-kop">
+    <h2>Opgaven kiezen</h2><span id="kies-info" class="muted"></span>
+    <span class="rechts">
+      <select id="kies-set" onchange="kiesSet(+this.value)" aria-label="Set"></select>
+      <input id="kies-zoek" placeholder="Zoek op nummer of tekst" oninput="renderKiezer()">
+      <button onclick="toonBank()"><svg class="ic"><use href="#i-boek"/></svg> Opgavenbank</button>
+    </span>
+  </div>
+  <div class="bank-lijst" id="kies-lijst"></div>
+  <div id="kies-voet">
+    <div id="kies-gekozen"></div>
+    <button onclick="sluitKiezer()">Annuleren</button>
+    <button class="primary" onclick="kiesKlaar()">Klaarzetten</button>
+  </div>
+</div>
+
+<!-- ================= OPGAVENBANK ================= -->
+<div id="bank-scherm" class="vol-scherm">
+  <div class="vol-kop">
+    <h2>Opgavenbank</h2>
+    <span class="rechts"><button onclick="sluitBank()">Sluiten</button></span>
+  </div>
+  <div id="bank-grid">
+    <div id="bank-sets"></div>
+    <div id="bank-rechts">
+      <div class="panel" id="bank-import">
+        <ol>
+          <li>Kopieer de opdracht en plak die in Claude, samen met foto's of een pdf van de opgaven van deze periode.</li>
+          <li>Download het bestand dat Claude maakt en open het met Bestand kiezen. De figuren zitten erin. JSON plakken kan ook.</li>
+          <li>Klik op Importeren. Bestaat een nummer al in die paragraaf, dan wordt die opgave bijgewerkt.</li>
+        </ol>
+        <div class="row" style="margin-bottom:12px">
+          <button onclick="kopieerOpdracht()"><svg class="ic"><use href="#i-kopie"/></svg> Opdracht voor Claude kopiëren</button>
+          <input type="file" id="bank-file" accept=".json,.txt" style="display:none">
+          <button onclick="document.getElementById('bank-file').click()">Bestand kiezen</button>
+        </div>
+        <textarea id="bank-json" rows="14" spellcheck="false" placeholder='{ "set": "Havo 5 wiskunde A - periode 2", "opgaven": [ … ] }'></textarea>
+        <div class="row" style="margin-top:10px">
+          <label>Importeren in <select id="bank-doel"></select></label>
+          <button class="primary" onclick="bankImporteer()">Importeren</button>
+          <span id="bank-melding" role="status"></span>
+        </div>
+      </div>
+      <div class="bank-lijst" id="bank-inhoud"></div>
+    </div>
+  </div>
+</div>
+
+<!-- dialoog: opgave uit de bank bewerken -->
+<dialog id="dlg-opg">
+  <h3>Opgave bewerken</h3>
+  <div class="twee">
+    <div id="dlg-opg-form">
+      <div style="display:grid;grid-template-columns:90px 1fr 90px 80px;gap:8px">
+        <label>Nummer<input data-v="nummer"></label><label>Titel<input data-v="titel"></label>
+        <label>Paragraaf<input data-v="paragraaf"></label><label>Blz.<input data-v="blz"></label>
+      </div>
+      <label>Tekst (wiskunde tussen dollartekens: $\frac{1}{2}x^2$)<textarea data-v="tekst" rows="5"></textarea></label>
+      <label>Deelvragen (elke deelvraag begint met de letter: a …)<textarea data-v="delen" rows="6"></textarea></label>
+      <label>Antwoord (verborgen tot je het toont)<textarea data-v="antwoord" rows="2"></textarea></label>
+      <div class="row">
+        <input type="file" id="dlg-opg-file" accept="image/*" style="display:none">
+        <button onclick="document.getElementById('dlg-opg-file').click()">Figuur kiezen</button>
+        <button id="dlg-opg-figweg" onclick="opgBew.afbeelding='';opgVoorbeeld()">Figuur weghalen</button>
+        <span class="muted" style="font-size:13px">of plak met Ctrl+V</span>
+      </div>
+    </div>
+    <div id="dlg-opg-voorbeeld"></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin:14px 0 0">
+    <span id="dlg-opg-fout" style="color:var(--warn);flex:1"></span>
+    <button onclick="dlgOpg.close()">Annuleren</button>
+    <button class="primary" onclick="bewaarOpg()">Opslaan</button>
+  </div>
+</dialog>
+
 <!-- dialoog: nieuwe les -->
 <dialog id="dlg-les">
   <h3>Nieuwe les</h3>
@@ -713,7 +919,8 @@
   <div class="row"><input id="dlg-les-datum" type="date"></div>
   <div class="row" style="justify-content:flex-end">
     <button onclick="dlgLes.close()">Annuleren</button>
-    <button class="primary" onclick="maakLes()">Aanmaken</button>
+    <button onclick="maakLes()">Aanmaken</button>
+    <button class="primary" onclick="maakLes(true)">Aanmaken en opgaven kiezen</button>
   </div>
 </dialog>
 
@@ -747,8 +954,16 @@
 "use strict";
 /* ============ API ============ */
 const api = {
-  get: p => fetch("api/" + p).then(r => r.json()),
-  send: (m, p, body) => fetch("api/" + p, {method:m, headers:{"Content-Type":"application/json"}, body: body===undefined?undefined:JSON.stringify(body)}).then(r => r.json()),
+  get: p => api.send("GET", p),
+  // gooit een Error met de melding van de server, zodat een mislukte opslag niet als gelukt geldt
+  send: async (m, p, body) => {
+    const r = await fetch("api/" + p, {method:m, headers:{"Content-Type":"application/json"}, body: body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok){
+      const d = await r.json().catch(() => ({}));
+      throw new Error(typeof d.detail === "string" ? d.detail : "serverfout " + r.status);
+    }
+    return r.json();
+  },
   upload: async blob => {
     const fd = new FormData();
     fd.append("file", blob, "plak.png");
@@ -761,7 +976,7 @@ const api = {
 /* ============ HOME ============ */
 let klassen = [], huidigeKlas = null, kopieLesId = null;
 
-// Vaste kleur per klas (op id): [zacht voor de balk bovenin een les, rand voor het klaskaartje].
+// Vaste kleur per klas (op id): [zacht, rand voor het klaskaartje en de stip bij de klasnaam].
 const KLAS_KLEUREN = [["#dbe8fb","#7fa6e6"],["#dcf1e2","#74c08c"],["#fde7d3","#f0a868"],["#efe0f7","#b98ad6"],
                       ["#fbf3c9","#e0c64a"],["#d6f0f0","#5fbcbc"],["#fadde4","#e58aa0"],["#e6ebd2","#a3b36a"]];
 function klasKleur(id, i=0){ return KLAS_KLEUREN[(id - 1 + KLAS_KLEUREN.length) % KLAS_KLEUREN.length][i]; }
@@ -802,9 +1017,9 @@ async function kiesKlas(k){
   head.className = "row"; head.style.marginBottom = "10px";
   head.innerHTML = `<strong style="flex:1;font-size:17px"></strong>
     <button class="primary" onclick="openDlgLes()">+ Nieuwe les</button>
-    <button class="icon-btn" onclick="openDlgNamen()" title="Leerlingen beheren">👥 <span id="namen-teller"></span></button>
-    <button class="icon-btn" onclick="hernoemKlas()" title="Klas hernoemen">✎</button>
-    <button class="icon-btn" onclick="verwijderKlas()" title="Klas verwijderen">🗑</button>`;
+    <button class="icon-btn" onclick="openDlgNamen()" title="Leerlingen beheren"><svg class="ic"><use href="#i-groep"/></svg> <span id="namen-teller"></span></button>
+    <button class="icon-btn" onclick="hernoemKlas()" title="Klas hernoemen"><svg class="ic"><use href="#i-pen"/></svg></button>
+    <button class="icon-btn" onclick="verwijderKlas()" title="Klas verwijderen"><svg class="ic"><use href="#i-weg"/></svg></button>`;
   head.querySelector("strong").textContent = k.naam;
   head.querySelector("#namen-teller").textContent = (k.leerlingen||[]).length || "";
   p.appendChild(head);
@@ -815,12 +1030,14 @@ async function kiesKlas(k){
   for(const l of lessen){
     const r = document.createElement("div");
     r.className = "les-row";
-    r.innerHTML = `<span class="d">${nlDatum(l.datum)}</span><span class="t"></span>
-      <button class="icon-btn" title="Kopiëren naar klas…">⧉</button>
-      <button class="icon-btn" title="Verwijderen">🗑</button>`;
+    r.innerHTML = `<span class="d">${nlDatum(l.datum)}</span><span class="t"></span><span class="muted" style="font-size:14px">${esc(l.opgaven.join(" · "))}</span>
+      <button class="icon-btn" title="Opgaven klaarzetten">${ic("lijst")}</button>
+      <button class="icon-btn" title="Kopiëren naar klas…"><svg class="ic"><use href="#i-kopie"/></svg></button>
+      <button class="icon-btn" title="Verwijderen"><svg class="ic"><use href="#i-weg"/></svg></button>`;
     r.querySelector(".t").textContent = l.titel;
     r.querySelector(".t").onclick = () => openLes(l.id);
-    const [btnKopie, btnDel] = r.querySelectorAll("button");
+    const [btnOpg, btnKopie, btnDel] = r.querySelectorAll("button");
+    btnOpg.onclick = () => kiesVoorLes(l.id);
     btnKopie.onclick = () => openDlgKopie(l.id);
     btnDel.onclick = async () => {
       if(confirm(`Les “${l.titel}” verwijderen?`)){ await api.send("DELETE",`lessen/${l.id}`); kiesKlas(k); }
@@ -887,12 +1104,13 @@ function openDlgLes(){
   document.getElementById("dlg-les-datum").value = new Date().toISOString().slice(0,10);
   dlgLes.showModal();
 }
-async function maakLes(){
+async function maakLes(kiezen){
   const titel = document.getElementById("dlg-les-titel").value.trim() || "Les";
   const datum = document.getElementById("dlg-les-datum").value;
   const r = await api.send("POST",`klassen/${huidigeKlas.id}/lessen`,{titel,datum});
   dlgLes.close();
-  openLes(r.id);
+  if(kiezen){ kiesKlas(huidigeKlas); kiesVoorLes(r.id); }
+  else openLes(r.id);
 }
 function openDlgKopie(lesId){
   kopieLesId = lesId;
@@ -914,6 +1132,438 @@ async function doeKopie(){
   kiesKlas(huidigeKlas);
 }
 
+/* ============ OPGAVEN ALS TEKST ============ */
+// Een opgave uit de bank staat in o.opg: {nummer, titel, paragraaf, blz, tekst,
+// delen:[{letter, tekst}], figuur, afbeelding, antwoord}. Tekst is platte tekst
+// met LaTeX tussen $…$, **vet** en tabellen met |-tekens.
+const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function opgHtml(s){
+  // Wiskunde eerst apart zetten, zodat |, ** en komma's daarin met rust worden gelaten.
+  const wisk = [];
+  let t = String(s ?? "").replace(/\$\$[\s\S]+?\$\$|\$[^$]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/g, m => {
+    wisk.push(m.replace(/(\d),(?=\d)/g, (_, d) => d + "{,}"));   // decimale komma zonder spatie erachter
+    return `\u0001${wisk.length-1}\u0002`;
+  });
+  t = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  let uit = "", rijen = [];
+  const cellen = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  const tabelKlaar = () => {
+    if(!rijen.length) return;
+    const streep = r => /^[\s|:\-]+$/.test(r) && r.includes("-");
+    const kop = rijen.length > 1 && streep(rijen[1]);
+    uit += "<table>" + rijen.filter(r => !streep(r)).map((r, i) => {
+      const e = kop && i === 0 ? "th" : "td";
+      return "<tr>" + cellen(r).map(c => `<${e}>${c}</${e}>`).join("") + "</tr>";
+    }).join("") + "</table>";
+    rijen = [];
+  };
+  for(const r of t.split(/\r?\n/)){
+    if(r.trim().startsWith("|")) rijen.push(r);
+    else{ tabelKlaar(); uit += (uit && !uit.endsWith("</table>") ? "\n" : "") + r; }
+  }
+  tabelKlaar();
+  return uit.replace(/\u0001(\d+)\u0002/g, (_, i) => esc(wisk[i]));
+}
+
+// Opgave (tekst uit de bank, of een oude snippet) als blok achteraan in el zetten.
+function vulOpgave(el, o, metAntwoord = false){
+  if(!o.opg){
+    const img = document.createElement("img");
+    img.src = o.snippet;
+    el.appendChild(img);
+    return img;
+  }
+  const g = o.opg, d = document.createElement("div");
+  d.className = "opg";
+  const meta = [g.paragraaf && "§" + g.paragraaf, g.blz && "blz. " + g.blz].filter(Boolean).join(" · ");
+  d.innerHTML = `<div class="opg-kop"><span class="opg-nr">${esc(g.nummer)}</span><span class="opg-titel">${esc(g.titel)}</span><span class="opg-meta">${esc(meta)}</span></div>`
+    + (g.tekst ? `<div class="opg-tekst">${opgHtml(g.tekst)}</div>` : "")
+    + (g.afbeelding ? `<img src="${esc(g.afbeelding)}" alt="${esc(g.figuur)}">`
+       : g.figuur ? `<div class="opg-figuur" title="Klik hier en plak de figuur (Ctrl+V)">Figuur: ${opgHtml(g.figuur)}</div>` : "")
+    + (g.delen || []).map(x => `<div class="opg-deel"><b>${esc(x.letter)}</b><div class="opg-tekst">${opgHtml(x.tekst)}</div></div>`).join("")
+    + (metAntwoord && g.antwoord ? `<div class="opg-antw"><b>Antwoord</b><div class="opg-tekst">${opgHtml(g.antwoord)}</div></div>` : "");
+  el.appendChild(d);
+  renderWiskunde(d);
+  return d.querySelector("img");
+}
+
+const heeftInkt = o => !!((o.strokes||[]).length || (o.uitwerking||[]).length || (o.snippet_tekening||[]).length);
+const isLeeg = o => !o.opg && !o.snippet && !heeftInkt(o);
+
+let antwoordOpen = false;
+function toggleAntwoord(){ antwoordOpen = !antwoordOpen; renderSnippet(); }
+
+let opgMaat = +localStorage.getItem("opgMaat") || 20;
+function zetOpgMaat(d){
+  opgMaat = Math.max(14, Math.min(40, opgMaat + d));
+  localStorage.setItem("opgMaat", opgMaat);
+  document.documentElement.style.setProperty("--opg-maat", opgMaat + "px");
+}
+zetOpgMaat(0);
+
+// Geplakte figuur bij een opgave uit de bank: ook in de bank zetten, dan staat
+// hij er in elke volgende les en klas meteen bij.
+async function zetFiguur(o, url){
+  if(o.opg.afbeelding && !confirm("De figuur bij deze opgave vervangen? Dit geldt voor alle lessen.")) return;
+  o.opg.afbeelding = url;
+  markDirty();
+  try{ await api.send("PUT", "bankopgaven/" + o.bank_id, o.opg); }
+  catch(err){ alert("De figuur staat in deze les, maar niet in de bank: " + err.message); }
+}
+
+/* ============ NUMWORKS ============ */
+// De simulator laadt pas als het paneel voor het eerst opengaat en blijft daarna
+// bestaan, zodat een ingevoerde berekening niet weg is na dichtklappen.
+function zetGR(open){
+  const f = document.querySelector("#gr-paneel iframe");
+  if(open && !f.src) f.src = "https://www.numworks.com/simulator/embed/";
+  document.getElementById("gr-paneel").classList.toggle("open", open);
+  document.getElementById("gr-knop").classList.toggle("on", open);
+  localStorage.setItem("grOpen", open ? "1" : "0");
+}
+function toggleGR(){ zetGR(!document.getElementById("gr-paneel").classList.contains("open")); }
+
+/* ============ BANK: gedeeld ============ */
+let bankSets = [];
+async function laadBankSets(){ bankSets = await api.get("bank"); }
+
+// Opgaven per paragraaf in el zetten; maakKaart(o, kaart) mag de kaart aanpassen.
+function renderBankLijst(el, opgaven, maakKaart){
+  el.innerHTML = "";
+  const groepen = new Map();
+  for(const o of opgaven){
+    if(!groepen.has(o.paragraaf)) groepen.set(o.paragraaf, []);
+    groepen.get(o.paragraaf).push(o);
+  }
+  for(const [par, lijst] of groepen){
+    const h = document.createElement("h3");
+    const naam = (lijst.find(o => o.paragraaf_titel) || {}).paragraaf_titel || "";
+    h.textContent = par ? `§${par} ${naam}` : naam || "Overig";
+    const r = document.createElement("div");
+    r.className = "bank-raster";
+    for(const o of lijst){
+      const k = document.createElement("button");
+      k.className = "bank-kaart";
+      const tekst = o.tekst || (o.delen[0] || {}).tekst || "";
+      k.innerHTML = `<span class="nr">${esc(o.nummer)}</span><span class="tx"><span class="tt">${esc(o.titel)}</span>
+        <span class="tk">${opgHtml(tekst.split("\n").filter(x => !x.trim().startsWith("|")).join(" "))}</span>
+        ${o.figuur && !o.afbeelding ? `<span class="fg">Figuur ontbreekt nog</span>` : ""}</span>`;
+      maakKaart(o, k);
+      r.appendChild(k);
+    }
+    el.append(h, r);
+  }
+  renderWiskunde(el);
+}
+
+/* ============ OPGAVEN KIEZEN VOOR EEN LES ============ */
+let kies = null;   // {les, gekozen:[opgaven van de les], set, klaar}
+
+async function openKiezer(voorLes, klaar){
+  kies = {les: voorLes, klaar, set: null, gekozen: (voorLes.content.opgaven || []).filter(o => !isLeeg(o))};
+  document.getElementById("kies-info").textContent = `${voorLes.klas_naam} · ${voorLes.titel}`;
+  document.getElementById("kies-zoek").value = "";
+  document.getElementById("kies-scherm").classList.add("open");
+  await verversKiezer();
+}
+async function verversKiezer(){
+  await laadBankSets();
+  const sel = document.getElementById("kies-set");
+  sel.innerHTML = bankSets.map(s => `<option value="${s.id}">${esc(s.naam)}</option>`).join("");
+  sel.style.display = bankSets.length ? "" : "none";
+  // de set die je het laatst voor deze klas gebruikte staat klaar
+  const voorkeur = kies.set ? kies.set.id : +instellingen["bankset_" + kies.les.klas_id];
+  const s = bankSets.find(x => x.id === voorkeur) || bankSets[0];
+  if(s) await kiesSet(s.id, false); else { kies.set = null; renderKiezer(); }
+}
+async function kiesSet(id, onthoud = true){
+  document.getElementById("kies-set").value = id;
+  const s = await api.get("bank/" + id);
+  if(!kies) return;
+  kies.set = s;
+  if(onthoud){
+    const sleutel = "bankset_" + kies.les.klas_id;
+    instellingen[sleutel] = String(id);
+    api.send("PUT", "instellingen/" + sleutel, {waarde: String(id)}).catch(() => {});
+  }
+  renderKiezer();
+}
+function renderKiezer(){
+  const el = document.getElementById("kies-lijst"), top = el.scrollTop;
+  if(!kies.set){
+    el.innerHTML = `<div class="empty">De opgavenbank is nog leeg.<br><br><button class="primary" onclick="toonBank()">Opgaven importeren</button></div>`;
+  }else{
+    const zoek = document.getElementById("kies-zoek").value.trim().toLowerCase();
+    const raak = o => !zoek || [o.nummer, o.titel, o.paragraaf, o.paragraaf_titel, o.tekst, ...o.delen.map(d => d.tekst)].join(" ").toLowerCase().includes(zoek);
+    renderBankLijst(el, kies.set.opgaven.filter(raak), (o, k) => {
+      const gekozen = kies.gekozen.some(x => x.bank_id === o.id);
+      k.classList.toggle("gekozen", gekozen);
+      k.setAttribute("aria-pressed", gekozen);
+      k.onclick = () => {
+        const al = kies.gekozen.find(x => x.bank_id === o.id);
+        if(al) return kiesWeg(al);
+        const {id, ...opg} = o;
+        kies.gekozen.push({...leegOpgave(o.nummer), bank_id: id, opg});
+        renderKiezer();
+      };
+    });
+    if(!el.children.length) el.innerHTML = `<div class="empty">Geen opgaven gevonden.</div>`;
+  }
+  el.scrollTop = top;
+  const g = document.getElementById("kies-gekozen");
+  g.innerHTML = kies.gekozen.length ? `<span class="muted">Klaar voor de les:</span>` : `<span class="muted">Tik opgaven aan, in de volgorde waarin je ze wilt bespreken.</span>`;
+  for(const o of kies.gekozen){
+    const b = document.createElement("button");
+    b.textContent = o.naam + " ×";
+    b.title = "Uit deze les halen";
+    b.onclick = () => kiesWeg(o);
+    g.appendChild(b);
+  }
+}
+function kiesWeg(o){
+  if((heeftInkt(o) || o.snippet) && !confirm(`Opgave ${o.naam} uit de les halen? Wat je daar geschreven of geplakt hebt gaat dan ook weg.`)) return;
+  kies.gekozen = kies.gekozen.filter(x => x !== o);
+  renderKiezer();
+}
+function sluitKiezer(){
+  document.getElementById("kies-scherm").classList.remove("open");
+  kies = null;
+}
+async function kiesKlaar(){
+  const k = kies;
+  k.les.content.opgaven = k.gekozen.length ? k.gekozen : [leegOpgave("1")];
+  try{ await k.klaar(); }
+  catch(err){ alert("Opslaan mislukt: " + err.message); return; }
+  sluitKiezer();
+}
+// vanuit een geopende les
+function kiesInLes(){
+  const nu = les.content.opgaven[actieveOpgave];
+  openKiezer(les, () => {
+    undoStack = [];                         // de nummering van de opgaven is veranderd
+    kiesOpgave(Math.max(0, les.content.opgaven.indexOf(nu)));
+    markDirty();
+  });
+}
+// vanuit het overzicht, bij het voorbereiden
+async function kiesVoorLes(id){
+  const l = await api.get("lessen/" + id);
+  openKiezer(l, async () => {
+    await api.send("PUT", "lessen/" + id, {content: l.content});
+    if(huidigeKlas) kiesKlas(huidigeKlas);
+  });
+}
+
+/* ============ OPGAVENBANK BEHEREN ============ */
+let bankSet = null;   // geopende set, of null = importeren
+const dlgOpg = document.getElementById("dlg-opg");
+const elBankMelding = document.getElementById("bank-melding");
+
+async function toonBank(){
+  document.getElementById("bank-scherm").classList.add("open");
+  bankMelding("");
+  await laadBankSets();
+  await openBankSet(kies && kies.set ? kies.set.id : bankSets.length ? bankSets[0].id : null);
+}
+function sluitBank(){
+  document.getElementById("bank-scherm").classList.remove("open");
+  if(kies) verversKiezer();
+}
+function bankMelding(t, fout){
+  elBankMelding.textContent = t;
+  elBankMelding.style.color = fout ? "var(--warn)" : "var(--ok)";
+}
+async function openBankSet(id){
+  bankSet = id ? await api.get("bank/" + id) : null;
+  const el = document.getElementById("bank-sets");
+  el.innerHTML = "";
+  for(const s of bankSets){
+    const c = document.createElement("div");
+    c.className = "klas-card" + (s.id === id ? " active" : "");
+    c.innerHTML = `<span class="n">${esc(s.naam)}</span><span class="badge">${s.aantal}</span>`;
+    c.onclick = () => openBankSet(s.id);
+    el.appendChild(c);
+  }
+  el.insertAdjacentHTML("beforeend", `<button class="${id ? "" : "primary"}" onclick="openBankSet(null)">+ Opgaven importeren</button>`);
+  document.getElementById("bank-import").style.display = id ? "none" : "";
+  document.getElementById("bank-doel").innerHTML = `<option value="">de set die in de JSON staat</option>`
+    + bankSets.map(s => `<option value="${s.id}">${esc(s.naam)}</option>`).join("");
+  const inh = document.getElementById("bank-inhoud");
+  inh.style.display = id ? "" : "none";
+  if(!id) return;
+  renderBankLijst(inh, bankSet.opgaven, (o, k) => { k.title = "Klik om te bewerken"; k.onclick = () => bewerkOpg(o); });
+  inh.insertAdjacentHTML("afterbegin", `<div class="row" style="margin-bottom:14px"><strong style="flex:1;font-size:20px">${esc(bankSet.naam)}</strong>
+    <button onclick="bankHernoem()">Hernoemen</button><button onclick="bankExporteer()">Exporteren</button><button onclick="bankVerwijder()">Verwijderen</button></div>`);
+}
+// Plaatjes staan als data:-URI in de JSON. Ze gaan één voor één naar de server
+// en worden in de tekst vervangen door hun adres; zo blijft de import zelf klein
+// (nginx weigert verzoeken boven de 12 MB) en is opnieuw proberen geen dubbel werk.
+async function plaatjesOpslaan(tekst){
+  const re = /data:image\\?\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=\\]+/g;
+  const uris = [...new Set(tekst.match(re) || [])], adres = new Map();
+  for(const [i, u] of uris.entries()){
+    bankMelding(`Plaatje ${i+1} van ${uris.length} opslaan…`);
+    const blob = await (await fetch(u.replace(/\\/g, ""))).blob();
+    adres.set(u, await api.upload(blob));
+  }
+  return tekst.replace(re, u => adres.get(u));
+}
+async function bankImporteer(){
+  const veld = document.getElementById("bank-json");
+  if(!veld.value.trim()){ bankMelding("Plak eerst de JSON.", true); return; }
+  try{ veld.value = await plaatjesOpslaan(veld.value); }
+  catch{ bankMelding("Een plaatje in de JSON kon niet worden opgeslagen. Is het bestand volledig, en elk plaatje kleiner dan 10 MB?", true); return; }
+  let r;
+  try{ r = await api.send("POST", "bank/import", {tekst: veld.value, set_id: +document.getElementById("bank-doel").value || null}); }
+  catch(err){ bankMelding(err.message, true); return; }
+  veld.value = "";
+  await laadBankSets();
+  await openBankSet(r.set_id);
+  document.getElementById("bank-inhoud").insertAdjacentHTML("afterbegin",
+    `<p role="status" style="color:var(--ok);font-weight:700;margin:0 0 10px">${r.nieuw} opgaven toegevoegd, ${r.bijgewerkt} bijgewerkt.</p>`);
+}
+document.getElementById("bank-file").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if(!f) return;
+  // eerst de plaatjes eruit: megabytes aan base64 maken het tekstvak onwerkbaar traag
+  try{ document.getElementById("bank-json").value = await plaatjesOpslaan(await f.text()); bankMelding(`${f.name} geladen. Klik op Importeren.`); }
+  catch{ bankMelding("Een plaatje in dit bestand kon niet worden opgeslagen. Is het bestand volledig, en elk plaatje kleiner dan 10 MB?", true); }
+});
+async function bankHernoem(){
+  const naam = prompt("Naam van de set:", bankSet.naam);
+  if(!naam || !naam.trim()) return;
+  await api.send("PUT", "bank/" + bankSet.id, {naam});
+  await laadBankSets(); openBankSet(bankSet.id);
+}
+async function bankVerwijder(){
+  if(!confirm(`Set “${bankSet.naam}” met ${bankSet.opgaven.length} opgaven verwijderen? Lessen waarin ze al klaarstaan houden hun opgaven.`)) return;
+  await api.send("DELETE", "bank/" + bankSet.id);
+  await laadBankSets(); openBankSet(bankSets.length ? bankSets[0].id : null);
+}
+// Plaatjes gaan als data:-URI mee, zodat het bestand ook bij een collega werkt.
+async function alsDataUri(url){
+  const r = await fetch(url);
+  if(!r.ok) return "";
+  const blob = await r.blob();
+  return new Promise((ok, mis) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = mis; f.readAsDataURL(blob); });
+}
+async function bankExporteer(){
+  const data = {set: bankSet.naam, opgaven: []};
+  let kwijt = 0;
+  for(const {id, ...o} of bankSet.opgaven){
+    if(o.afbeelding){ o.afbeelding = await alsDataUri(o.afbeelding).catch(() => ""); if(!o.afbeelding) kwijt++; }
+    data.opgaven.push(o);
+  }
+  if(kwijt) alert(`${kwijt} plaatje(s) konden niet mee in de export.`);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}));
+  a.download = bankSet.naam.replace(/[^\w-]+/g, "_") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const OPDRACHT_CLAUDE = String.raw`Zet de opgaven in de bijgevoegde foto's of pdf om naar JSON voor mijn digitale lesbord.
+Neem de tekst letterlijk over. Verzin niets: is iets onleesbaar, zet dan [onleesbaar] en meld het in je antwoord.
+
+Lever één JSON-bestand om te downloaden (opgaven.json), gemaakt met code. Formaat:
+
+{
+  "set": "Havo 5 wiskunde A - periode 2",
+  "opgaven": [
+    {
+      "nummer": "R12",
+      "titel": "Bacteriën in een kweek",
+      "paragraaf": "9.2",
+      "paragraaf_titel": "Exponentiële groei",
+      "blz": "48",
+      "tekst": "Voor het aantal bacteriën geldt $N = 250 \\cdot 1,08^t$ met $t$ in uren.",
+      "delen": [
+        "Bereken het aantal bacteriën op $t = 5$.",
+        "Bereken na hoeveel uur er $\\frac{3}{2}$ keer zoveel bacteriën zijn."
+      ],
+      "figuur": "grafiek van N tegen t",
+      "afbeelding": "data:image/png;base64,...",
+      "antwoord": ""
+    }
+  ]
+}
+
+Regels:
+- "nummer": precies zoals in het boek, met een letter ervoor als die er staat (A35, R36). Eén object per opgave.
+- "titel": korte titel van hooguit vijf woorden die je zelf bedenkt.
+- "delen": de deelvragen a, b, c, ... in volgorde, zonder de letter. Laat de lijst leeg als er geen deelvragen zijn.
+- Alle wiskunde als LaTeX tussen dollartekens. In JSON is elke backslash dubbel: \\frac, \\sqrt, \\cdot.
+- Decimale komma: 0,788. Zet in coördinaten en intervallen een spatie na de komma: $(3, 5)$.
+- Tabellen als regels met |-tekens, elke rij op een nieuwe regel (\n) en na de kopregel een regel |---|---|.
+- Hoort er een figuur, grafiek of foto bij, beschrijf die dan kort in "figuur". Anders "figuur" en "afbeelding" leeg laten.
+- Knip elke figuur met code uit de foto of pdf (pdf-pagina's eerst op 200 dpi omzetten) en zet hem als data-URI in "afbeelding". Alleen de figuur met bijschriften en assen, zonder opgavetekst. PNG, hooguit 1000 pixels breed. Meerdere figuren bij één opgave: onder elkaar in één afbeelding.
+- Bekijk elke uitsnede voordat je hem gebruikt: juiste figuur, niets afgesneden, rechtop. Zo niet, knip opnieuw.
+- Typ base64 nooit zelf over; laat de code dat doen. Kun je geen code uitvoeren, laat "afbeelding" dan leeg en zeg dat erbij.
+- "antwoord": alleen invullen als ik ook een uitwerkingenblad meestuur. Anders leeg laten.
+- Vraag me naar de naam van de set (klas, vak, periode) als ik die niet noem.`;
+async function kopieerOpdracht(){
+  try{ await navigator.clipboard.writeText(OPDRACHT_CLAUDE); bankMelding("Opdracht gekopieerd. Plak hem in Claude."); }
+  catch{ document.getElementById("bank-json").value = OPDRACHT_CLAUDE; bankMelding("Kopiëren lukte niet; de opdracht staat nu in het tekstvak.", true); }
+}
+
+// --- één opgave bewerken ---
+let opgBew = null;
+const opgVeld = v => document.querySelector(`#dlg-opg-form [data-v="${v}"]`);
+function bewerkOpg(o){
+  opgBew = {...o};
+  for(const v of ["nummer","titel","paragraaf","blz","tekst","antwoord"]) opgVeld(v).value = o[v] || "";
+  opgVeld("delen").value = o.delen.map(d => `${d.letter} ${d.tekst}`).join("\n");
+  document.getElementById("dlg-opg-fout").textContent = "";
+  opgVoorbeeld();
+  dlgOpg.showModal();
+}
+// "a tekst" begint een deelvraag; regels daarna zonder de volgende letter horen er nog bij
+function leesDelen(t){
+  const delen = [];
+  for(const r of t.split("\n")){
+    const m = r.match(/^\s*([a-z])[).]?\s+(.*)$/);
+    const verwacht = delen.length ? String.fromCharCode(delen[delen.length-1].letter.charCodeAt(0) + 1) : null;
+    if(m && (!verwacht || m[1] === verwacht)) delen.push({letter: m[1], tekst: m[2]});
+    else if(delen.length) delen[delen.length-1].tekst += "\n" + r;
+    else if(r.trim()) delen.push({letter: "a", tekst: r.trim()});
+  }
+  return delen;
+}
+function opgVoorbeeld(){
+  for(const v of ["nummer","titel","paragraaf","blz","tekst","antwoord"]) opgBew[v] = opgVeld(v).value;
+  opgBew.delen = leesDelen(opgVeld("delen").value);
+  document.getElementById("dlg-opg-figweg").style.display = opgBew.afbeelding ? "" : "none";
+  const el = document.getElementById("dlg-opg-voorbeeld");
+  el.innerHTML = "";
+  vulOpgave(el, {opg: opgBew}, true);
+}
+document.getElementById("dlg-opg-form").addEventListener("input", e => { if(e.target.dataset.v) opgVoorbeeld(); });
+async function opgFiguur(blob){
+  try{ opgBew.afbeelding = await api.upload(blob); opgVoorbeeld(); }
+  catch{ document.getElementById("dlg-opg-fout").textContent = "Afbeelding uploaden mislukt."; }
+}
+document.getElementById("dlg-opg-file").addEventListener("change", e => {
+  if(e.target.files[0]) opgFiguur(e.target.files[0]);
+  e.target.value = "";
+});
+async function bewaarOpg(){
+  opgVoorbeeld();
+  const {id, ...data} = opgBew;
+  try{ await api.send("PUT", "bankopgaven/" + id, data); }
+  catch(err){ document.getElementById("dlg-opg-fout").textContent = err.message; return; }
+  dlgOpg.close();
+  openBankSet(bankSet.id);
+}
+
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape" || dlgOpg.open) return;
+  if(document.getElementById("bank-scherm").classList.contains("open")) sluitBank();
+  else if(kies) sluitKiezer();
+});
+
 /* ============ LES-STATE ============ */
 let les = null;          // {id, titel, klas_naam, content:{doelen, theorie, opgaven:[...]}}
 let actieveOpgave = 0;
@@ -926,12 +1576,12 @@ async function openLes(id){
   const c = les.content;
   if(!c.opgaven || !c.opgaven.length) c.opgaven = [leegOpgave("1")];
   c.doelen = c.doelen || ""; c.theorie = c.theorie || "";
-  actieveOpgave = 0;
+  actieveOpgave = 0; antwoordOpen = false;
+  zetGR(localStorage.getItem("grOpen") !== "0");
   document.getElementById("home").style.display = "none";
   document.getElementById("les").classList.add("open");
-  document.getElementById("crumb").textContent = `${les.klas_naam} · ${nlDatum(les.datum)} · ${les.titel}`;
-  // op body, zodat zowel de bovenbalk als het startscherm de klaskleur krijgen
-  document.body.style.setProperty("--klas", klasKleur(les.klas_id));
+  document.getElementById("klas-pil").textContent = les.klas_naam;
+  document.getElementById("crumb").textContent = `${nlDatum(les.datum)} · ${les.titel}`;
   document.body.style.setProperty("--klas-rand", klasKleur(les.klas_id, 1));
   document.getElementById("doelen").innerHTML = c.doelen;
   document.getElementById("theorie").innerHTML = c.theorie;
@@ -975,7 +1625,7 @@ async function flushSave(){
   les.content.theorie = document.getElementById("theorie").innerHTML;
   zetSaveState("opslaan…");
   try{ await api.send("PUT","lessen/"+les.id,{content:les.content}); zetSaveState("✓ opgeslagen"); }
-  catch{ zetSaveState("⚠ niet opgeslagen"); dirty = true; }
+  catch{ zetSaveState("Niet opgeslagen!"); dirty = true; }
 }
 function zetSaveState(t){ document.getElementById("savestate").textContent = t; }
 document.getElementById("doelen").addEventListener("input", markDirty);
@@ -1056,14 +1706,14 @@ function maakTekenlaag({wrap, scroller, toolbar, strokes, zetStrokes, yRel = fal
   let aan = false, tool = "pen", undoStack = [], bezig = null;
 
   toolbar.insertAdjacentHTML("beforeend", `
-    <button class="tl-toggle" title="Tekenen aan/uit">✏️</button>
+    <button class="tl-toggle" title="Tekenen aan/uit"><svg class="ic"><use href="#i-pen"/></svg></button>
     <span class="tl-extra">
       <button class="tkleur" data-c="#c62828" style="background:#c62828" title="Rood"></button>
       <button class="tkleur" data-c="#1d4ed8" style="background:#1d4ed8" title="Blauw"></button>
       <button class="tkleur" data-c="#1c2733" style="background:#1c2733" title="Zwart"></button>
-      <button class="tl-gum" title="Gum">🧽</button>
-      <button class="tl-undo" title="Ongedaan maken">↩</button>
-      <button class="tl-wis" title="Tekening wissen">🗑</button>
+      <button class="tl-gum" title="Gum"><svg class="ic"><use href="#i-gum"/></svg></button>
+      <button class="tl-undo" title="Ongedaan maken"><svg class="ic"><use href="#i-terug"/></svg></button>
+      <button class="tl-wis" title="Tekening wissen"><svg class="ic"><use href="#i-weg"/></svg></button>
     </span>`);
   const q = s => toolbar.querySelector(s);
   toolbar.querySelector(`.tkleur[data-c="${kleur}"]`).classList.add("on");
@@ -1265,6 +1915,8 @@ const rotLaag = maakTekenlaag({
   wisVraag: "Uitwerking van deze opgave wissen?"
 });
 let rotZijTekenaars = [];
+// een opgave uit de bank heeft zelf al een kop met nummer en titel
+const rotKop = o => o.opg ? "" : rotNaam(o);
 // "5" -> "Opgave 5", maar "Opgave 5" of "Opgave V2" niet dubbel
 const rotNaam = o => /^opgave\b/i.test(o.naam) ? o.naam : "Opgave " + o.naam;
 
@@ -1319,15 +1971,13 @@ function rotGa(d){
 }
 function renderRotatie(){
   const op = les.content.opgaven, i = actieveOpgave, nu = op[i];
-  document.querySelector("#rot-nu .rot-naam").textContent = rotNaam(nu);
+  document.querySelector("#rot-nu .rot-naam").textContent = rotKop(nu);
   const opg = document.getElementById("rot-nu-opgave");
   opg.innerHTML = "";
-  if(nu.snippet){
-    const img = document.createElement("img");
-    img.src = nu.snippet;
-    opg.appendChild(img);
+  if(nu.opg || nu.snippet){
+    vulOpgave(opg, nu);
   }else{
-    opg.innerHTML = `<div class="rot-geen">Nog geen snippet. Plak hier een screenshot van de opgave (Ctrl+V).</div>`;
+    opg.innerHTML = `<div class="rot-geen">Nog geen opgave. Kies er een in het lesbord, of plak hier een afbeelding (Ctrl+V).</div>`;
   }
   rotScroll.scrollTop = 0;
   rotRuimte(true);
@@ -1345,7 +1995,7 @@ function rotZijPaneel(id, o){
   const vak = p.querySelector(".rot-zij-vak");
   vak.innerHTML = "";
   if(!o) return null;
-  p.querySelector(".rot-naam").textContent = rotNaam(o);
+  p.querySelector(".rot-naam").textContent = rotKop(o);
   const inhoud = document.createElement("div");
   inhoud.className = "inhoud";
   const cv = document.createElement("canvas");
@@ -1366,13 +2016,11 @@ function rotZijPaneel(id, o){
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for(const s of streken) tekenStreek(ctx, s, W, W, .7);
   };
-  if(o.snippet){
-    const img = new Image();
-    img.src = o.snippet;
-    img.onload = tekenZij;
-    inhoud.appendChild(img);
+  if(o.opg || o.snippet){
+    const img = vulOpgave(inhoud, o);
+    if(img) img.onload = tekenZij;
   }else{
-    inhoud.insertAdjacentHTML("beforeend", `<div class="rot-geen">Geen snippet</div>`);
+    inhoud.insertAdjacentHTML("beforeend", `<div class="rot-geen">Nog leeg</div>`);
   }
   inhoud.appendChild(uitw);
   vak.appendChild(inhoud);
@@ -1454,6 +2102,10 @@ function maakSleepbaar(greep, richting, h){
 })();
 
 /* ============ OPGAVEN / SNIPPET ============ */
+function kiesOpgave(i){
+  actieveOpgave = i; antwoordOpen = false;
+  renderTabs(); renderSnippet(); teken();
+}
 function renderTabs(){
   const el = document.getElementById("opgave-tabs");
   el.innerHTML = "";
@@ -1462,33 +2114,37 @@ function renderTabs(){
     b.className = "otab" + (i===actieveOpgave ? " active" : "");
     b.textContent = o.naam;
     b.title = "Dubbelklik om te hernoemen";
-    b.onclick = () => { actieveOpgave = i; renderTabs(); renderSnippet(); teken(); };
+    b.onclick = () => { if(i !== actieveOpgave) kiesOpgave(i); };
     b.ondblclick = () => {
       const n = prompt("Naam:", o.naam);
       if(n){ o.naam = n; markDirty(); renderTabs(); }
     };
     el.appendChild(b);
   });
+  const uitBank = document.createElement("button");
+  uitBank.className = "otab los"; uitBank.innerHTML = ic("lijst") + " Opgaven kiezen";
+  uitBank.title = "Opgaven uit de opgavenbank klaarzetten";
+  uitBank.onclick = kiesInLes;
+  el.appendChild(uitBank);
   const plus = document.createElement("button");
-  plus.className = "otab"; plus.textContent = "+";
-  plus.title = "Nieuwe opgave";
+  plus.className = "otab los"; plus.textContent = "+";
+  plus.title = "Eigen opgave of leeg bord toevoegen";
   plus.onclick = () => {
     const naam = prompt("Nummer/naam van de opgave:", "");
     if(naam === null) return;
     les.content.opgaven.push(leegOpgave(naam.trim() || "Opgave"));
-    actieveOpgave = les.content.opgaven.length-1;
-    markDirty(); renderTabs(); renderSnippet(); teken();
+    markDirty(); kiesOpgave(les.content.opgaven.length-1);
   };
   el.appendChild(plus);
   if(les.content.opgaven.length > 1){
     const del = document.createElement("button");
-    del.className = "otab"; del.textContent = "×";
+    del.className = "otab los"; del.textContent = "×";
     del.title = "Actieve opgave verwijderen";
     del.onclick = () => {
       if(!confirm(`“${les.content.opgaven[actieveOpgave].naam}” verwijderen (inclusief bord)?`)) return;
       les.content.opgaven.splice(actieveOpgave,1);
-      actieveOpgave = Math.max(0, actieveOpgave-1);
-      markDirty(); renderTabs(); renderSnippet(); teken();
+      undoStack = [];                       // de nummering van de opgaven is veranderd
+      markDirty(); kiesOpgave(Math.max(0, actieveOpgave-1));
     };
     el.appendChild(del);
   }
@@ -1498,26 +2154,31 @@ function renderSnippet(){
   const el = document.getElementById("snippet");
   const o = les.content.opgaven[actieveOpgave];
   el.innerHTML = "";
-  if(o.snippet){
-    const img = document.createElement("img");
-    img.src = o.snippet;
-    el.appendChild(img);
+  const knop = document.getElementById("antw-knop");
+  knop.style.display = o.opg && o.opg.antwoord ? "" : "none";
+  knop.classList.toggle("on", antwoordOpen);
+  if(o.opg){
+    vulOpgave(el, o, antwoordOpen);
+  }else if(o.snippet){
+    vulOpgave(el, o);
     const b = document.createElement("button");
-    b.textContent = "Snippet vervangen";
+    b.textContent = "Afbeelding vervangen";
     b.style.marginTop = "10px";
     b.onclick = () => { o.snippet = null; o.snippet_tekening = []; markDirty(); renderSnippet(); el.focus(); };
     el.appendChild(b);
   }else{
-    el.innerHTML = `<div class="hint">Klik hier en plak een<br>screenshot van de opgave<br>(Ctrl+V)</div>`;
+    el.innerHTML = `<div class="hint"><button class="primary" onclick="kiesInLes()">Opgaven kiezen</button><br><br>of klik hier en plak een afbeelding (Ctrl+V)</div>`;
   }
   snippetLaag.nieuweInhoud();
 }
 
 /* ============ PLAKKEN ============ */
 document.addEventListener("paste", async e => {
-  if(!les) return;
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
   if(!item) return;                       // gewone tekst: laat de browser z'n gang gaan
+  if(dlgOpg.open){ e.preventDefault(); opgFiguur(item.getAsFile()); return; }
+  // kiezer of bank ligt over de les: niet ongezien in de les eronder plakken
+  if(!les || kies || document.getElementById("bank-scherm").classList.contains("open")) return;
   e.preventDefault();
   const blob = item.getAsFile();
   const act = document.activeElement;
@@ -1537,8 +2198,9 @@ document.addEventListener("paste", async e => {
     try{ url = await api.upload(blob); }
     catch{ alert("Afbeelding uploaden mislukt."); return; }
     const o = les.content.opgaven[actieveOpgave];
-    o.snippet = url; o.snippet_tekening = [];
-    renderSnippet(); renderRotatie(); markDirty();
+    if(o.opg) await zetFiguur(o, url);
+    else{ o.snippet = url; o.snippet_tekening = []; markDirty(); }
+    renderSnippet(); renderRotatie();
     return;
   }
   // startscherm open: afspraken-vak of startopdracht
@@ -1582,8 +2244,9 @@ document.addEventListener("paste", async e => {
   if(inTheorie || inDoelen){
     document.execCommand("insertHTML", false, `<img src="${url}">`);
   }else{
-    les.content.opgaven[actieveOpgave].snippet = url;
-    les.content.opgaven[actieveOpgave].snippet_tekening = [];
+    const o = les.content.opgaven[actieveOpgave];
+    if(o.opg) await zetFiguur(o, url);
+    else{ o.snippet = url; o.snippet_tekening = []; }
     renderSnippet();
   }
   markDirty();
@@ -1595,7 +2258,7 @@ document.addEventListener("paste", async e => {
   maakSleepbaar(sp, "kolom", {
     start(){ return kol.getBoundingClientRect().width; },
     stap(startW, dx){
-      const min = 220, max = Math.round(window.innerWidth * 0.6);
+      const min = 220, max = Math.max(min, kol.parentElement.clientWidth - 320);
       kol.style.width = Math.min(Math.max(startW + dx, min), max) + "px";
     },
     klaar(){ resizeBoard(); }
@@ -1780,7 +2443,7 @@ function snapshot(){
 function undo(){
   const s = undoStack.pop();
   if(!s) return;
-  if(s.op !== actieveOpgave){ actieveOpgave = s.op; renderTabs(); renderSnippet(); }
+  if(s.op !== actieveOpgave) kiesOpgave(s.op);
   les.content.opgaven[s.op].strokes = JSON.parse(s.data);
   teken(); markDirty();
 }
@@ -2039,7 +2702,7 @@ function quizWissel(){
 function renderQuiz(){
   quizScherm.classList.toggle("bewerk", quizBewerk);
   const m = document.getElementById("quiz-modus");
-  m.textContent = quizBewerk ? "▶ Presenteren" : "✎ Bewerken";
+  m.textContent = quizBewerk ? "Presenteren" : "Bewerken";
   m.disabled = quizBewerk && !quizVragen().length;
   if(quizBewerk) renderQuizBewerk(); else renderQuizVraag();
 }
@@ -2172,7 +2835,7 @@ function renderQuizBewerk(){
   vr.forEach((q, i) => {
     const d = document.createElement("div");
     d.className = "qitem" + (i === quizSel ? " active" : "");
-    d.innerHTML = `<span class="nr">${i+1}.</span><span class="tx"></span><button class="icon-btn" title="Vraag verwijderen">🗑</button>`;
+    d.innerHTML = `<span class="nr">${i+1}.</span><span class="tx"></span><button class="icon-btn" title="Vraag verwijderen"><svg class="ic"><use href="#i-weg"/></svg></button>`;
     d.querySelector(".tx").textContent = alleenTekst(q.question) || "(lege vraag)";
     renderWiskunde(d.querySelector(".tx"));
     d.onclick = () => { quizSel = i; renderQuizBewerk(); };
@@ -2471,7 +3134,7 @@ function maakGroepjes(){
   if(namen.length < 2){
     document.getElementById("groepen-lijst").innerHTML = (les.leerlingen||[]).length
       ? `<p class="muted" style="font-size:14px">Minder dan 2 aanwezige leerlingen — check de aanwezigheid hierboven.</p>`
-      : `<p class="muted" style="font-size:14px">Geen leerlingen bekend voor ${les.klas_naam}.<br>Voeg ze toe via 👥 op het beginscherm.</p>`;
+      : `<p class="muted" style="font-size:14px">Geen leerlingen bekend voor ${les.klas_naam}.<br>Voeg ze toe via de leerlingenknop op het beginscherm.</p>`;
     return;
   }
   // Fisher–Yates

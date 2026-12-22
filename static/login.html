@@ -6,16 +6,17 @@
 <title>Lesbord — inloggen</title>
 <style>
   :root{
-    --ink:#1c2733; --muted:#66717f; --paper:#f4f6f3; --panel:#ffffff;
-    --accent:#2451b3; --accent-soft:#e8eefb; --line:#dde3ea; --warn:#c62828;
+    --ink:#000; --muted:#444; --paper:#f5f5f5; --panel:#ffffff;
+    --accent:#cc0e44; --accent-soft:#fbe9ee; --line:#d0d0d0; --warn:#a00b36;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+  body{font:16px/1.45 Calibri,Carlito,Lato,Nunito,sans-serif;color:var(--ink);
        background:var(--paper);display:flex;align-items:center;justify-content:center}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
-        padding:32px;width:min(360px,92vw);box-shadow:0 6px 24px rgba(28,39,51,.06)}
-  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;
+        padding:32px;width:min(360px,92vw)}
+  .card img{display:block;width:210px;margin:0 0 18px}
+  h1{font-size:28px;margin:0 0 4px;color:var(--accent)}
   p.sub{margin:0 0 22px;color:var(--muted)}
   label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
   input{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);
@@ -30,6 +31,7 @@
 </head>
 <body>
   <form class="card" id="form">
+    <img src="static/merk/logo.svg" alt="Corderius College Amersfoort">
     <h1>Lesbord</h1>
     <p class="sub">Voer het wachtwoord in om verder te gaan.</p>
     <label for="pw">Wachtwoord</label>

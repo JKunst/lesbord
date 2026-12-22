@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import opgavenbank
 from huiswerk.app import app as huiswerk_wsgi_app
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,7 @@ COOKIE_NAAM = "lesbord_auth"
 COOKIE_MAXAGE = 60 * 60 * 24 * 30  # 30 dagen
 # Publieke paden die zónder inloggen bereikbaar zijn.
 PUBLIEKE_PADEN = {"/login", "/api/login", "/logout"}
+PUBLIEKE_MAP = "/static/merk/"  # logo, ook nodig op de inlogpagina
 
 
 def db() -> sqlite3.Connection:
@@ -73,6 +75,7 @@ def init_db() -> None:
         );
         """
     )
+    con.executescript(opgavenbank.SCHEMA)
     con.commit()
     # migratie: kolom leerlingen (JSON-lijst met namen) toevoegen indien nodig
     cols = [r[1] for r in con.execute("PRAGMA table_info(klassen)")]
@@ -139,7 +142,7 @@ def _naar_login(path: str) -> RedirectResponse:
 @app.middleware("http")
 async def auth_gate(request: Request, call_next):
     path = request.url.path
-    if path in PUBLIEKE_PADEN or _is_ingelogd(request):
+    if path in PUBLIEKE_PADEN or path.startswith(PUBLIEKE_MAP) or _is_ingelogd(request):
         return await call_next(request)
     # API-verzoeken (ook /huiswerk/api/…) krijgen 401 i.p.v. een redirect.
     if "/api/" in path:
@@ -392,11 +395,19 @@ def delete_klas(klas_id: int):
 def list_lessen(klas_id: int):
     con = db()
     rows = con.execute(
-        "SELECT id, titel, datum, updated_at FROM lessen WHERE klas_id=? ORDER BY datum DESC, id DESC",
+        "SELECT id, titel, datum, updated_at, content FROM lessen WHERE klas_id=? ORDER BY datum DESC, id DESC",
         (klas_id,),
     ).fetchall()
     con.close()
-    return [dict(r) for r in rows]
+    uit = []
+    for r in rows:
+        d = dict(r)
+        opgaven = json.loads(d.pop("content") or "{}").get("opgaven") or []
+        # alleen opgaven waar iets in zit; de lege standaardopgave telt niet mee
+        d["opgaven"] = [o["naam"] for o in opgaven
+                        if o.get("opg") or o.get("snippet") or o.get("strokes")]
+        uit.append(d)
+    return uit
 
 
 @app.post("/api/klassen/{klas_id}/lessen")
@@ -419,11 +430,13 @@ def get_les(les_id: int):
         "SELECT l.*, k.naam AS klas_naam, k.leerlingen AS leerlingen, k.hw_tekst AS hw_tekst, k.studiewijzer AS studiewijzer FROM lessen l JOIN klassen k ON k.id=l.klas_id WHERE l.id=?",
         (les_id,),
     ).fetchone()
-    con.close()
     if not row:
+        con.close()
         raise HTTPException(404, "Les niet gevonden")
     d = dict(row)
     d["content"] = json.loads(d["content"] or "{}")
+    opgavenbank.ververs_les(con, d["content"])
+    con.close()
     d["leerlingen"] = json.loads(d["leerlingen"] or "[]")
     return d
 
@@ -504,6 +517,94 @@ def zet_instelling(sleutel: str, body: InstellingIn):
     return {"ok": True}
 
 
+# --- Opgavenbank -----------------------------------------------------------
+class BankImportIn(BaseModel):
+    tekst: str
+    set_id: Optional[int] = None
+
+
+class BankSetIn(BaseModel):
+    naam: str
+
+
+@app.get("/api/bank")
+def bank_sets():
+    con = db()
+    uit = opgavenbank.lijst_sets(con)
+    con.close()
+    return uit
+
+
+@app.get("/api/bank/{set_id}")
+def bank_set(set_id: int):
+    con = db()
+    uit = opgavenbank.haal_set(con, set_id)
+    con.close()
+    if uit is None:
+        raise HTTPException(404, "Set niet gevonden")
+    return uit
+
+
+@app.post("/api/bank/import")
+def bank_import(body: BankImportIn):
+    con = db()
+    try:
+        uit = opgavenbank.importeer(con, body.tekst, body.set_id)
+        con.commit()
+    except opgavenbank.ImportFout as e:
+        raise HTTPException(400, str(e))
+    finally:
+        con.close()
+    return uit
+
+
+@app.put("/api/bank/{set_id}")
+def bank_hernoem(set_id: int, body: BankSetIn):
+    if not body.naam.strip():
+        raise HTTPException(400, "Geef de set een naam")
+    con = db()
+    con.execute("UPDATE bank_sets SET naam=? WHERE id=?", (body.naam.strip(), set_id))
+    con.commit()
+    con.close()
+    return {"ok": True}
+
+
+@app.delete("/api/bank/{set_id}")
+def bank_verwijder(set_id: int):
+    con = db()
+    con.execute("DELETE FROM bank_sets WHERE id=?", (set_id,))
+    con.commit()
+    con.close()
+    return {"ok": True}
+
+
+@app.put("/api/bankopgaven/{opgave_id}")
+def bank_opgave_wijzig(opgave_id: int, body: dict):
+    try:
+        data = opgavenbank.normaliseer(body)
+    except opgavenbank.ImportFout as e:
+        raise HTTPException(400, str(e))
+    con = db()
+    n = con.execute(
+        "UPDATE bank_opgaven SET data=? WHERE id=?",
+        (json.dumps(data, ensure_ascii=False), opgave_id),
+    ).rowcount
+    con.commit()
+    con.close()
+    if not n:
+        raise HTTPException(404, "Deze opgave staat niet meer in de bank")
+    return {**data, "id": opgave_id}
+
+
+@app.delete("/api/bankopgaven/{opgave_id}")
+def bank_opgave_verwijder(opgave_id: int):
+    con = db()
+    con.execute("DELETE FROM bank_opgaven WHERE id=?", (opgave_id,))
+    con.commit()
+    con.close()
+    return {"ok": True}
+
+
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
     ext = os.path.splitext(file.filename or "plak.png")[1].lower() or ".png"
@@ -519,6 +620,7 @@ async def upload(file: UploadFile = File(...)):
 
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/huiswerk")
