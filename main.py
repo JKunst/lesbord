@@ -5,6 +5,7 @@ Draait achter nginx onder een subpad (bijv. /lesbord/) omdat de
 frontend uitsluitend relatieve URLs gebruikt.
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -12,12 +13,13 @@ import os
 import secrets
 import sqlite3
 import time
+import urllib.request
 import uuid
 from typing import Optional
 
 from a2wsgi import WSGIMiddleware
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -617,6 +619,51 @@ async def upload(file: UploadFile = File(...)):
     with open(os.path.join(UPLOAD_DIR, name), "wb") as f:
         f.write(data)
     return {"url": f"uploads/{name}"}
+
+
+# --- NumWorks --------------------------------------------------------------
+# De embed-pagina van NumWorks staat vast op Engels en radialen. We halen hem
+# op en geven de simulator de taal en een reeks begintoetsen mee.
+NUMWORKS_URL = "https://www.numworks.com/simulator/embed/"
+_OMLAAG, _RECHTS, _OK, _HOME = 2, 3, 4, 6
+# Vanaf het beginscherm: Instellingen (rechtsonder) > Hoekmaat > Graden, en
+# met twee keer home terug naar het begin.
+NUMWORKS_TOETSEN = bytes(
+    [_OMLAAG] * 4 + [_RECHTS] * 2 + [_OK, _OK, _OMLAAG, _OK, _HOME, _HOME]
+)
+_numworks_cache = {"html": "", "tot": 0.0}
+
+
+def _numworks_html() -> str:
+    if time.time() < _numworks_cache["tot"]:
+        return _numworks_cache["html"]
+    verzoek = urllib.request.Request(NUMWORKS_URL, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(verzoek, timeout=8) as antwoord:
+        html = antwoord.read().decode("utf-8")
+    if html.count("<simulator") != 1 or 'lang="en"' not in html:
+        raise ValueError("embed-pagina van NumWorks is veranderd")
+    toetsen = base64.b64encode(NUMWORKS_TOETSEN).decode()
+    html = html.replace('lang="en"', 'lang="nl"')
+    html = html.replace("<simulator", f'<simulator initial-events="{toetsen}"')
+    _numworks_cache.update(html=html, tot=time.time() + 3600)
+    return html
+
+
+@app.get("/numworks")
+def numworks():
+    try:
+        html = _numworks_html()
+    except (OSError, ValueError):
+        # Liever de Engelse simulator in radialen dan geen rekenmachine.
+        return RedirectResponse(NUMWORKS_URL, status_code=302)
+    # Sandbox: scripts van numworks.com krijgen geen toegang tot het lesbord.
+    return HTMLResponse(
+        html,
+        headers={
+            "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

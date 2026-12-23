@@ -64,7 +64,7 @@ verwijderen van een set; een correctie in de bank komt wel in de les terug.
   **A−/A+** maakt de tekst kleiner of groter, **Antwoord** verschijnt als de
   opgave een antwoord heeft.
 - **Rekenmachine**: de knop rechtsboven toont of verbergt de NumWorks. Heeft
-  internet nodig (simulator van numworks.com).
+  internet nodig (simulator van numworks.com). Start in het Nederlands en in graden.
 - **Menu** (☰, links bovenin): overzicht, start, roteren, quiz, slot, groepjes en
   huiswerkcontrole.
 - **Roteren** (in het menu): volledig scherm met de vorige, huidige en volgende opgave naast

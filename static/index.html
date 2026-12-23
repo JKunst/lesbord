@@ -1228,7 +1228,7 @@ async function zetFiguur(o, url){
 // bestaan, zodat een ingevoerde berekening niet weg is na dichtklappen.
 function zetGR(open){
   const f = document.querySelector("#gr-paneel iframe");
-  if(open && !f.src) f.src = "https://www.numworks.com/simulator/embed/";
+  if(open && !f.src) f.src = "numworks"; // Nederlands en in graden, zie main.py
   document.getElementById("gr-paneel").classList.toggle("open", open);
   document.getElementById("gr-knop").classList.toggle("on", open);
   localStorage.setItem("grOpen", open ? "1" : "0");
