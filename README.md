@@ -51,7 +51,7 @@ verwijderen van een set; een correctie in de bank komt wel in de les terug.
   afsprakenposter (eenmalig instellen, geldt voor alle lessen), rechts de
   startopdracht (per les). "Start de les" sluit het scherm en start meteen
   de timer op de ingestelde lesduur. Later opnieuw oproepen via de
-  **Start**-knop links bovenin.
+  **Start** in het menu (☰) links bovenin.
 - **Tekenen over blokken**: theorie, afspraken, startopdracht en de
   opgave-snippet hebben elk rechtsboven een potloodknopje. Aanzetten = tekenen
   in rood/blauw/zwart, met gum, ongedaan maken en wissen. De tekening wordt
@@ -65,18 +65,20 @@ verwijderen van een set; een correctie in de bank komt wel in de les terug.
   opgave een antwoord heeft.
 - **Rekenmachine**: de knop rechtsboven toont of verbergt de NumWorks. Heeft
   internet nodig (simulator van numworks.com).
-- **Roteren**: volledig scherm met de vorige, huidige en volgende opgave naast
+- **Menu** (☰, links bovenin): overzicht, start, roteren, quiz, slot, groepjes en
+  huiswerkcontrole.
+- **Roteren** (in het menu): volledig scherm met de vorige, huidige en volgende opgave naast
   elkaar en ruimte voor de uitwerking. Bladeren met de knoppen, de
   pijltjestoetsen of PageUp/PageDown; Esc sluit.
 - **Bord**: pen (P), gum (G), verschuiven (H of rechtermuisknop slepen).
   Scrollen = omlaag, Shift+scroll = opzij, Ctrl+scroll = zoomen.
   `⌂` springt terug naar het beginpunt. Ctrl+Z = ongedaan maken.
-- **Groepjes**: de knop rechtsboven opent een paneel met
+- **Groepjes**: **Groepjes** in het menu opent een paneel met
   aanwezigheid (tik een naam aan = afwezig) en een hussel-knop voor
   groepjes van 2, 3 of 4. Namen zet je per klas op het beginscherm — of
   neem ze over uit de huiswerkcontrole (knop **↓ Uit huiswerkcontrole** in
   het namenvenster).
-- **Huiswerkbalk**: in de balk bovenin een les staat een groen/rood/grijs
+- **Huiswerkbalk**: onderin het menu van een les staat een groen/rood/grijs
   balkje met het klaspercentage gemaakt huiswerk (groen = gemaakt, rood =
   niet gemaakt, grijs = nog niet gecontroleerd). Klik erop voor eenzelfde
   balkje per controlemoment. De cijfers komen live uit de huiswerkcontrole
@@ -92,15 +94,15 @@ De huiswerkcontrole-app draait mee onder **`/huiswerk/`** (op de VPS dus
 `https://…/lesbord/huiswerk/`). Handig tijdens de les: open het lesbord op je
 laptop en doe de huiswerkcheck op je telefoon — beide zitten achter hetzelfde
 wachtwoord, dus je logt maar één keer in. Je opent het via de link
-**Huiswerkcontrole ↗** op het startscherm of de knop **Huiswerk** in de
-balk bovenin een les.
+**Huiswerkcontrole ↗** op het startscherm of **Huiswerkcontrole** in
+het menu (☰) van een les.
 
 **Koppeling lesbord ↔ huiswerkcontrole** loopt via de **klasnaam** (dezelfde
 naam in beide, hoofdletterongevoelig). Zolang die overeenkomt:
 
 - neem je de leerlingnamen in het lesbord over uit de huiswerkcontrole met
   **↓ Uit huiswerkcontrole** in het namenvenster (leerlingenknop op het beginscherm), en
-- zie je in de balk bovenin een les de huiswerkbalk (groen/rood/grijs) met
+- zie je in het menu (☰) van een les de huiswerkbalk (groen/rood/grijs) met
   het klaspercentage, uitklapbaar per controlemoment.
 
 Technisch is het de originele Flask-app (`huiswerk/`) die als sub-app in de

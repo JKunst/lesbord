@@ -58,16 +58,13 @@
   #doelen:empty::before{content:"Leerdoelen van deze les…";color:var(--muted);font-weight:400}
   #savestate{font-size:12px;color:var(--muted);white-space:nowrap}
 
-  /* huiswerk-balk in de topbar */
-  #hw-balk{display:none;align-items:center;gap:8px;cursor:pointer;flex:none;padding:4px 6px;border-radius:8px}
-  #hw-balk:hover{background:var(--paper)}
-  #hw-balk.leeg{cursor:default}
-  #hw-balk.leeg:hover{background:none}
+  /* huiswerk-balk in het menu van de topbar */
+  #hw-balk{display:none;align-items:center;gap:8px}
   #hw-pct{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
   .hw-bar{display:flex;height:12px;width:120px;border-radius:6px;overflow:hidden;background:#eef1f5;flex:none}
   .hw-bar > i{display:block;height:100%}
   .hw-bar .g{background:var(--ok)} .hw-bar .r{background:var(--warn)} .hw-bar .x{background:#d7dce3}
-  #hw-paneel{display:none;position:absolute;top:100%;right:14px;z-index:30;width:320px;max-height:60vh;overflow:auto;
+  #hw-paneel{display:none;position:absolute;top:100%;left:14px;z-index:30;width:320px;max-height:60vh;overflow:auto;
              background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
   #hw-paneel.open{display:block}
   .hw-moment{margin-bottom:10px}
@@ -365,7 +362,15 @@
   #merk{height:46px;flex:none}
   #top-links{display:flex;flex-direction:column;gap:6px;flex:none;min-width:0}
   #top-info,#top-nav{display:flex;align-items:center;gap:6px}
+  #top-nav{position:relative}
   #top-nav button{padding:5px 11px;font-size:14px}
+  #menu-knop{line-height:1}
+  #top-menu{display:none;position:absolute;left:0;top:calc(100% + 6px);width:210px;flex-direction:column;gap:2px;
+            background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+  #top-menu.open{display:flex}
+  #top-nav #top-menu button{border:none;border-radius:8px;padding:9px 12px;font-size:16px;text-align:left}
+  #top-nav #top-menu button:hover{background:var(--accent-soft)}
+  #top-menu hr{width:100%;border:none;border-top:1px solid var(--line);margin:4px 0}
   #klas-pil{background:var(--accent);color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:2px 12px;white-space:nowrap}
   #klas-pil::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--klas-rand,#fff);border:1.5px solid #fff}
   #top-gereedschap{display:flex;align-items:center;gap:8px;flex:none}
@@ -380,7 +385,6 @@
     #topbar{gap:8px;padding:6px 10px}
     #top-nav button{padding:4px 7px;font-size:13px}
     #doelen{font-size:15px}
-    #hw-balk .hw-bar{width:60px}
     #hw-tekst{width:14ch}
     #timer .lbl{display:none}
   }
@@ -461,6 +465,7 @@
 </head>
 <body>
 <svg style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
   <symbol id="i-gum" viewBox="0 0 24 24"><path d="M7 21l-4.3-4.3a2 2 0 0 1 0-2.8L12.6 4a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L12.4 21zM22 21H7M6 10.6l8.4 8.4"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
@@ -508,29 +513,34 @@
         <span id="savestate"></span>
       </div>
       <div id="top-nav">
-        <button onclick="sluitLes()" title="Terug naar overzicht">‹ Overzicht</button>
-        <button onclick="toonStart()" title="Startscherm tonen">Start</button>
-        <button onclick="toonRotatie()" title="Vorige, huidige en volgende opgave naast elkaar">Roteren</button>
-        <button onclick="toonQuiz()" title="Quizvragen (meerkeuze of open) tonen of maken">Quiz</button>
-        <button onclick="toonSlot()" title="Vragen en antwoorden voor het einde van de les">Slot</button>
+        <button id="menu-knop" onclick="toggleTopMenu()" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="top-menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <button onclick="toonStudiewijzer()" title="Studiewijzer van deze klas tonen">Studiewijzer</button>
-        <button onclick="window.open('huiswerk/','_blank','noopener')" title="Huiswerkcontrole openen">Huiswerk</button>
+        <div id="top-menu">
+          <button onclick="sluitLes()" title="Terug naar overzicht">‹ Overzicht</button>
+          <hr>
+          <button onclick="toonStart()" title="Startscherm tonen">Start</button>
+          <button onclick="toonRotatie()" title="Vorige, huidige en volgende opgave naast elkaar">Roteren</button>
+          <button onclick="toonQuiz()" title="Quizvragen (meerkeuze of open) tonen of maken">Quiz</button>
+          <button onclick="toonSlot()" title="Vragen en antwoorden voor het einde van de les">Slot</button>
+          <button onclick="toggleGroepen()" title="Groepjes maken">Groepjes</button>
+          <hr>
+          <button onclick="window.open('huiswerk/','_blank','noopener')" title="Huiswerkcontrole openen">Huiswerkcontrole</button>
+          <button id="hw-balk" onclick="toggleHwPaneel(event)" title="Huiswerk gemaakt — klik voor de controlemomenten">
+            <span class="hw-bar" id="hw-bar-mini"></span>
+            <span id="hw-pct"></span>
+          </button>
+        </div>
       </div>
     </div>
     <div id="doelen" contenteditable="true" spellcheck="false" title="Leerdoelen"></div>
     <div id="hw-tekst-blok" title="Huiswerk voor deze week — geldt voor de hele klas">
       <textarea id="hw-tekst" rows="2" placeholder="Huiswerk deze week…"></textarea>
     </div>
-    <div id="hw-balk" onclick="toggleHwPaneel(event)" title="Huiswerk — klik voor de controlemomenten">
-      <div class="hw-bar" id="hw-bar-mini"></div>
-      <span id="hw-pct"></span>
-    </div>
     <div id="top-gereedschap">
       <div id="timer" onclick="toggleTimerMenu()">
         <div class="tijd" id="timer-tijd">–:–</div>
         <div class="lbl">resterend</div>
       </div>
-      <button onclick="toggleGroepen()" title="Groepjes maken"><svg class="ic"><use href="#i-groep"/></svg></button>
       <button id="gr-knop" onclick="toggleGR()" title="NumWorks rekenmachine tonen of verbergen"><svg class="ic"><use href="#i-gr"/></svg></button>
     </div>
   <div id="hw-paneel">
@@ -3048,6 +3058,20 @@ function sluitStudiewijzer(){
   document.getElementById("sw-scherm").classList.remove("open");
   requestAnimationFrame(resizeBoard);
 }
+
+/* ============ MENU IN DE BOVENBALK ============ */
+function toggleTopMenu(open){
+  const aan = document.getElementById("top-menu").classList.toggle("open", open);
+  document.getElementById("menu-knop").setAttribute("aria-expanded", aan);
+}
+// capture: ook dicht als de knop zelf stopPropagation doet (huiswerkbalk)
+document.getElementById("top-menu").addEventListener("click", e => {
+  if(e.target.closest("button")) toggleTopMenu(false);
+}, true);
+document.addEventListener("pointerdown", e => {
+  if(!e.target.closest("#top-menu, #menu-knop")) toggleTopMenu(false);
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape") toggleTopMenu(false); });
 
 /* ============ GROEPJES ============ */
 let groepGrootte = 3;
